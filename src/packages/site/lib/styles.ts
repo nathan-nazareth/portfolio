@@ -7,9 +7,19 @@ export const STYLES = `
 @font-face {
   font-family: "Fraunces";
   font-style: normal;
-  font-weight: 550 600;
+  font-weight: 500 700;
   font-display: swap;
   src: url("/fonts/fraunces-latin.woff2") format("woff2");
+}
+
+/* Georgia, scaled to Fraunces' width, so the swap does not move the text. */
+@font-face {
+  font-family: "Fraunces Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  size-adjust: 109%;
+  ascent-override: 97.8%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
 }
 
 :root {
@@ -59,7 +69,7 @@ code {
 }
 
 h1, h2, h3 {
-  font-family: "Fraunces", ui-serif, Georgia, serif;
+  font-family: "Fraunces", "Fraunces Fallback", ui-serif, Georgia, serif;
   font-weight: 550;
   letter-spacing: -0.012em;
   text-wrap: balance;
@@ -76,7 +86,7 @@ nav.top .bar {
   flex-wrap: wrap;
 }
 nav.top .home {
-  font-family: "Fraunces", ui-serif, Georgia, serif;
+  font-family: "Fraunces", "Fraunces Fallback", ui-serif, Georgia, serif;
   font-weight: 600;
   font-size: 1.05rem;
   color: var(--ink);

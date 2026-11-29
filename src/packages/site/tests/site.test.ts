@@ -8,6 +8,7 @@ import {
   CONTENT_SECURITY_POLICY,
   FAVICON,
   FONT_FILES,
+  HEADERS,
   OG_CARDS,
   OG_IMAGE,
   OG_IMAGE_HEIGHT,
@@ -216,6 +217,19 @@ describe("self-hosted font", () => {
     const font = FONT_FILES[0]!;
     expect(new TextDecoder().decode(font.bytes.slice(0, 4))).toBe("wOF2");
   });
+
+  it("keeps the display font small enough to sit on the critical path", () => {
+    const font = FONT_FILES.find((file) => file.route.endsWith(".woff2"))!;
+    expect(font.bytes.byteLength).toBeLessThan(40_000);
+  });
+
+  it("keeps a metric-matched fallback so the swap does not move the text", () => {
+    const stacks = [...STYLES.matchAll(/font-family: ([^;]+);/g)].map((match) => match[1]!);
+    const display = stacks.filter((stack) => stack.includes('"Fraunces"') && stack.includes(","));
+    expect(display.length).toBeGreaterThan(0);
+    for (const stack of display) expect(stack).toContain('"Fraunces Fallback"');
+    expect(STYLES).toContain("size-adjust:");
+  });
 });
 
 describe("security headers", () => {
@@ -231,6 +245,13 @@ describe("security headers", () => {
     expect(CONTENT_SECURITY_POLICY).not.toContain("fonts.googleapis.com");
     expect(CONTENT_SECURITY_POLICY).not.toContain("fonts.gstatic.com");
     expect(CONTENT_SECURITY_POLICY).toContain("default-src 'self'");
+  });
+
+  it("ships the policy, the font cache and HSTS in the headers file", () => {
+    expect(HEADERS).toContain(CONTENT_SECURITY_POLICY);
+    expect(HEADERS).toContain("Strict-Transport-Security:");
+    expect(HEADERS).toContain("/fonts/*");
+    expect(HEADERS).not.toContain("fonts.googleapis.com");
   });
 });
 
@@ -289,5 +310,9 @@ describe("project preview cards", () => {
     const html = renderProject(project);
     expect(html).toContain(`<meta property="og:image" content="${SITE_URL}/og/${project.slug}.png">`);
     expect(html).toContain(`<meta property="og:image:alt" content="${project.name} — ${project.tagline}.">`);
+  });
+
+  it("points the index page at the site card", () => {
+    expect(renderIndex()).toContain(`<meta property="og:image" content="${SITE_URL}/og.png">`);
   });
 });

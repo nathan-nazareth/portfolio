@@ -162,3 +162,11 @@ Verified 2026-11-24 against `origin/main` (not just the working tree):
 | Card font | The bitmap font gained a colon and a hyphen, and typographic characters it cannot draw (em dash, en dash, ellipsis) are folded onto the glyphs it has. Anything still missing fails the build. |
 | Clipping | The card renderer clips pixels at the canvas edge. Before this, a title too wide for the card bled into the next scanline instead of stopping at the edge. Found by breaking the fit on purpose. |
 | Internal links | The build walks every page and fails when a link points at a page or a fragment the site does not serve. A typo in a link now stops the build instead of shipping. |
+
+## Portfolio site — the display font 2026-11-29
+
+| Question | Decision |
+|---|---|
+| Which font file | The vendored Fraunces file was the full variable font: 67 KB, with an optical size axis and weights from 100 to 900. The site only ever asks for weights 550 and 600. The file is now instanced to one optical size (36) with weights 500 to 700: 32 KB, the same 222 glyphs, and both weights still render for real instead of being synthesised. |
+| The trade | One optical size for every size is a compromise: the browser used to pick one per element size. The headings change very slightly. The file is in git history if the old cut is wanted back. |
+| The swap | `font-display: swap` paints the fallback first and swaps when the font lands, which moved the headings. A metric-matched fallback face now stands in: Georgia, scaled to 109% to Fraunces' advance width, with the same ascent and descent, so the line breaks and the baseline do not move. |

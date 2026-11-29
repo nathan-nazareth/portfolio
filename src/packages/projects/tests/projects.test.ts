@@ -48,6 +48,13 @@ describe("project data", () => {
     expect(problems[0]).toContain("not an https URL");
   });
 
+  it("catches an https link with nothing behind it", () => {
+    const problems = validateProjects([
+      project({ links: [{ label: "Live site", href: "https://" }] }),
+    ]);
+    expect(problems[0]).toContain("not an https URL");
+  });
+
   it("catches empty copy", () => {
     const problems = validateProjects([project({ name: " ", tagline: "", summary: "" })]);
     expect(problems).toHaveLength(3);

@@ -46,6 +46,7 @@ The build also checks every internal link in every page: a link to a page or a f
 ## Notes
 
 - Fraunces is vendored at `src/packages/site/assets/fonts/`. The site makes no third-party request.
+- The vendored font is instanced: one optical size, weights 500 to 700, 32 KB. A metric-matched Georgia fallback stands in until it loads, so the swap does not move the text.
 - The Content-Security-Policy allows the inline JSON-LD by hash, so it stays strict without `'unsafe-inline'`.
 - The preview card is drawn from the project list. Cards live at `/og.png` and `/og/<slug>.png`.
 - The tests check that every page balances its tags, that the JSON-LD parses, and that each page keeps its own preview card.

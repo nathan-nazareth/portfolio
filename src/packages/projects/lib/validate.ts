@@ -10,6 +10,16 @@ import type { Project } from "./data.ts";
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const YEAR = /^\d{4}$/;
 
+/** A link that a browser can follow and that leaves the site over TLS. */
+const isHttpsUrl = (value: string): boolean => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname.length > 0;
+  } catch {
+    return false;
+  }
+};
+
 /** The problems with the project list, empty when the list is sound. */
 export const validateProjects = (projects: readonly Project[]): string[] => {
   const problems: string[] = [];
@@ -26,12 +36,12 @@ export const validateProjects = (projects: readonly Project[]): string[] => {
     if (twin !== undefined) problems.push(`${at}: slug "${project.slug}" is already used by "${twin}"`);
     else slugs.set(project.slug, project.name);
     if (!YEAR.test(project.year)) problems.push(`${at}: year "${project.year}" is not a year`);
-    if (project.source !== undefined && !project.source.startsWith("https://")) {
+    if (project.source !== undefined && !isHttpsUrl(project.source)) {
       problems.push(`${at}: source "${project.source}" is not an https URL`);
     }
     for (const link of project.links) {
       if (link.label.trim() === "") problems.push(`${at}: a link has no label`);
-      if (!link.href.startsWith("https://")) problems.push(`${at}: link "${link.href}" is not an https URL`);
+      if (!isHttpsUrl(link.href)) problems.push(`${at}: link "${link.href}" is not an https URL`);
     }
     if (project.status === "shipped" && project.links.length === 0) {
       problems.push(`${at}: is shipped but has no link`);
@@ -46,6 +56,6 @@ export const validateProfile = (profile: { name: string; handle: string; github:
   const problems: string[] = [];
   if (profile.name.trim() === "") problems.push("profile: name is empty");
   if (!/^[a-z0-9-]+$/.test(profile.handle)) problems.push(`profile: handle "${profile.handle}" is not a slug`);
-  if (!profile.github.startsWith("https://")) problems.push(`profile: github "${profile.github}" is not an https URL`);
+  if (!isHttpsUrl(profile.github)) problems.push(`profile: github "${profile.github}" is not an https URL`);
   return problems;
 };
