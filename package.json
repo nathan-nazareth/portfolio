@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "lint:boundaries": "depcruise src/packages",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run lint:boundaries && npm run test"
+    "check": "npm run typecheck && npm run lint:boundaries && npm run test && npm run build"
   },
   "devDependencies": {
     "dependency-cruiser": "^18.9.0",

@@ -4,6 +4,14 @@
  * Private: written to disk as `styles.css` at build time, never imported.
  */
 export const STYLES = `
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 550 600;
+  font-display: swap;
+  src: url("/fonts/fraunces-latin.woff2") format("woff2");
+}
+
 :root {
   color-scheme: light dark;
   --paper: #f9faf7;
@@ -29,6 +37,7 @@ body {
   font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 17px;
   line-height: 1.6;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -165,6 +174,7 @@ ol.projects li:first-child { border-top: 0; padding-top: 0.4rem; }
 }
 .about-panel p { margin: 0 0 1rem; max-width: 54ch; }
 .about-panel p:last-child { margin-bottom: 0; }
+.about-panel a { color: var(--accent-deep); }
 
 footer {
   padding: 2.4rem 0 3.4rem;
@@ -179,6 +189,7 @@ footer .row { display: flex; justify-content: space-between; gap: 1rem; flex-wra
   header.masthead { padding: 3.4rem 0 2.4rem; }
   .project-title h3 { font-size: 1.28rem; }
   .about-panel { padding: 1.4rem 1.3rem; }
+  nav.top .links { margin-left: auto; }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -194,5 +205,27 @@ footer .row { display: flex; justify-content: space-between; gap: 1rem; flex-wra
     --amber-ink: #e0b263;
   }
   a { text-decoration-color: rgba(46, 176, 137, 0.35); }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    --paper: #fff;
+    --ink: #000;
+    --muted: #404040;
+    --accent: #000;
+    --accent-deep: #000;
+    --tint: #fff;
+    --divider: #bbb;
+    --amber-bg: #fff;
+    --amber-ink: #000;
+  }
+  .wrap { max-width: none; padding: 0; }
+  nav.top, .skip { display: none; }
+  body { font-size: 11pt; }
+  a { color: #000; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; word-break: break-all; }
+  h1, h2, h3 { break-after: avoid; }
+  li, .about-panel { break-inside: avoid; }
 }
 `.trim();

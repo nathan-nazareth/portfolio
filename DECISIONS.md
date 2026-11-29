@@ -138,3 +138,27 @@ Verified 2026-11-24 against `origin/main` (not just the working tree):
 ## Not yet decided
 
 - Whether a custom domain is wanted (no payment method at 14 → free subdomain for now)
+
+## Portfolio site — self-contained pass 2026-11-29
+
+| Question | Decision |
+|---|---|
+| Third-party font | **Self-hosted.** Fraunces (latin subset) is vendored at `src/packages/site/assets/fonts/` and served from `/fonts/`. The two render-blocking Google Fonts requests and their preconnects are gone; the site makes no third-party request. |
+| CSP and JSON-LD | The inline JSON-LD was blocked by `script-src 'self'`, so crawlers that honour CSP saw no structured data. The site package owns the payload (`lib/jsonld.ts`) and the headers hash those exact bytes, allowing it by hash instead of `'unsafe-inline'`. |
+| Structured data | JSON-LD is a `@graph` of `Person`, `WebSite` and an `ItemList` of the projects. |
+| Where fonts live | The site package owns its assets and exports the bytes (`FONT_FILES`); the build script never reaches into a package. |
+| Sound data | The projects package validates its own list on import: unique kebab-case slugs, non-empty copy, `https` links, and a link for every shipped project. A bad edit fails the build. |
+| Preview card text | The bitmap font refuses text it cannot draw and shrinks text that would overflow the card, instead of silently dropping characters. |
+| Tests | 27 tests across three files, all through package entry points, as the boundary rule requires. |
+| CI | `.github/workflows/ci.yml` runs `npm run check` on push and pull request; `check` now builds as well as tests. |
+| Nav alignment | The primary nav was wrapped in two `.wrap` elements, so it sat 1.5rem further in than the content below it. One wrapper now. |
+| Audit trail | `decisions.tsv`, written by `scripts/log-decision.ts`, records the run row by row. |
+
+## Portfolio site — per-project cards and link checking 2026-11-29
+
+| Question | Decision |
+|---|---|
+| Preview cards | Every project gets its own card at `/og/<slug>.png`, drawn from the project list by the site package. A shared project link now shows that project instead of the site's generic card. The card renderer takes the title and tagline, wraps the tagline onto two lines, and shrinks the title so it stays inside the margins. |
+| Card font | The bitmap font gained a colon and a hyphen, and typographic characters it cannot draw (em dash, en dash, ellipsis) are folded onto the glyphs it has. Anything still missing fails the build. |
+| Clipping | The card renderer clips pixels at the canvas edge. Before this, a title too wide for the card bled into the next scanline instead of stopping at the edge. Found by breaking the fit on purpose. |
+| Internal links | The build walks every page and fails when a link points at a page or a fragment the site does not serve. A typo in a link now stops the build instead of shipping. |

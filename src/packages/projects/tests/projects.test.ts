@@ -1,0 +1,59 @@
+/**
+ * Tests for the project data's soundness checks.
+ */
+import { describe, expect, it } from "vitest";
+import { PROJECTS, PROFILE, validateProfile, validateProjects, type Project } from "../index.ts";
+
+const project = (overrides: Partial<Project> = {}): Project => ({
+  slug: "sample",
+  name: "Sample",
+  tagline: "A sample project",
+  summary: "What it does.",
+  detail: ["How it works."],
+  stack: ["TypeScript"],
+  year: "2026",
+  status: "in development",
+  links: [],
+  ...overrides,
+});
+
+describe("project data", () => {
+  it("is sound", () => {
+    expect(validateProjects(PROJECTS)).toEqual([]);
+    expect(validateProfile(PROFILE)).toEqual([]);
+  });
+
+  it("catches a slug two projects share", () => {
+    const problems = validateProjects([project(), project({ name: "Twin" })]);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('slug "sample" is already used');
+  });
+
+  it("catches a slug that is not a URL path", () => {
+    expect(validateProjects([project({ slug: "Sample Project" })])[0]).toContain("not kebab-case");
+  });
+
+  it("catches a shipped project with nowhere to go", () => {
+    expect(validateProjects([project({ status: "shipped" })])[0]).toContain("has no link");
+  });
+
+  it("leaves a live project without a link alone", () => {
+    expect(validateProjects([project({ status: "live" })])).toEqual([]);
+  });
+
+  it("catches a link that is not an https URL", () => {
+    const problems = validateProjects([
+      project({ links: [{ label: "Live site", href: "http://example.com" }] }),
+    ]);
+    expect(problems[0]).toContain("not an https URL");
+  });
+
+  it("catches empty copy", () => {
+    const problems = validateProjects([project({ name: " ", tagline: "", summary: "" })]);
+    expect(problems).toHaveLength(3);
+  });
+
+  it("catches a profile that cannot be linked to", () => {
+    expect(validateProfile({ name: "N", handle: "not a handle", github: "http://x" })).toHaveLength(2);
+  });
+});

@@ -2,15 +2,20 @@
  * Behavioral tests for the site package, exercised through the entry points.
  */
 import { describe, expect, it } from "vitest";
+import { createHash } from "node:crypto";
 import { inflateSync } from "node:zlib";
 import {
+  CONTENT_SECURITY_POLICY,
   FAVICON,
+  FONT_FILES,
+  OG_CARDS,
   OG_IMAGE,
   OG_IMAGE_HEIGHT,
   OG_IMAGE_WIDTH,
   ROBOTS,
   SITEMAP,
   SITE_URL,
+  STYLES,
   renderIndex,
   renderNotFound,
   renderProject,
@@ -23,6 +28,11 @@ describe("rendering", () => {
     for (const project of PROJECTS) {
       expect(html).toContain(`<a href="/projects/${project.slug}">${project.name}</a>`);
     }
+  });
+
+  it("keeps the nav in the same column as the content", () => {
+    const html = renderIndex();
+    expect(html).toMatch(/<nav class="top"[^>]*>\s*<div class="wrap bar">/);
   });
 
   it("renders a project page with its content and links", () => {
@@ -65,6 +75,37 @@ describe("rendering", () => {
   it("keeps the favicon as a real svg", () => {
     expect(FAVICON).toContain("<svg");
   });
+
+  it("balances the tags in every page", () => {
+    const pages = [renderIndex(), renderProject(PROJECTS[0]!), renderNotFound()];
+    const tags = [
+      "html",
+      "head",
+      "body",
+      "main",
+      "nav",
+      "header",
+      "footer",
+      "section",
+      "div",
+      "ul",
+      "ol",
+      "li",
+      "p",
+      "a",
+      "span",
+      "h1",
+      "h2",
+      "h3",
+    ];
+    for (const html of pages) {
+      for (const tag of tags) {
+        const open = (html.match(new RegExp(`<${tag}(?=[\\s>])`, "g")) ?? []).length;
+        const close = (html.match(new RegExp(`</${tag}>`, "g")) ?? []).length;
+        expect(open, `unbalanced <${tag}>`).toBe(close);
+      }
+    }
+  });
 });
 
 describe("seo artifacts", () => {
@@ -78,20 +119,28 @@ describe("seo artifacts", () => {
   it("points robots.txt at the sitemap", () => {
     expect(ROBOTS).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
   });
+
+  it("describes the person, the site and the work in structured data", () => {
+    const html = renderIndex();
+    const script = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]!;
+    const graph = (JSON.parse(script) as { "@graph": { "@type": string }[] })["@graph"];
+    expect(graph.map((node) => node["@type"])).toEqual(["Person", "WebSite", "ItemList"]);
+    expect(script).toContain(`${SITE_URL}/projects/${PROJECTS[0]!.slug}`);
+  });
 });
 
 describe("og image", () => {
   const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47];
 
   /** The inflated scanlines: filter byte + WIDTH*3 RGB bytes per row. */
-  const scanlines = (): Uint8Array => {
-    const view = new DataView(OG_IMAGE.buffer, OG_IMAGE.byteOffset, OG_IMAGE.byteLength);
+  const scanlines = (png: Uint8Array = OG_IMAGE): Uint8Array => {
+    const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
     const idat: Uint8Array[] = [];
     let offset = 8;
-    while (offset < OG_IMAGE.length) {
+    while (offset < png.length) {
       const length = view.getUint32(offset);
-      const type = new TextDecoder().decode(OG_IMAGE.subarray(offset + 4, offset + 8));
-      if (type === "IDAT") idat.push(OG_IMAGE.subarray(offset + 8, offset + 8 + length));
+      const type = new TextDecoder().decode(png.subarray(offset + 4, offset + 8));
+      if (type === "IDAT") idat.push(png.subarray(offset + 8, offset + 8 + length));
       offset += 12 + length;
     }
     return inflateSync(Buffer.concat(idat.map((part) => Buffer.from(part))));
@@ -125,5 +174,120 @@ describe("og image", () => {
       }
     }
     expect(ink).toBeGreaterThan(2000);
+  });
+
+  it("keeps the drawn text inside the card margins", () => {
+    const raw = scanlines();
+    const isText = (x: number, y: number): boolean => {
+      const [r, g, b] = [channel(raw, x, y, 0), channel(raw, x, y, 1), channel(raw, x, y, 2)];
+      return !(r === 16 && g === 23 && b === 26);
+    };
+    let left = OG_IMAGE_WIDTH;
+    let right = 0;
+    for (let y = 280; y < 460; y++) {
+      for (let x = 0; x < OG_IMAGE_WIDTH; x++) {
+        if (!isText(x, y)) continue;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+      }
+    }
+    expect(left).toBeGreaterThanOrEqual(96);
+    expect(right).toBeLessThan(OG_IMAGE_WIDTH - 96);
+  });
+});
+
+describe("self-hosted font", () => {
+  it("asks no third party for the display font", () => {
+    const html = renderIndex();
+    expect(html).not.toContain("fonts.googleapis.com");
+    expect(html).not.toContain("fonts.gstatic.com");
+    expect(html).toContain('<link rel="preload" href="/fonts/fraunces-latin.woff2"');
+    expect(STYLES).toContain('src: url("/fonts/fraunces-latin.woff2") format("woff2")');
+  });
+
+  it("serves every font the stylesheet asks for", () => {
+    const served = new Set(FONT_FILES.map((font) => `/${font.route}`));
+    const asked = [...STYLES.matchAll(/url\("(\/fonts\/[^"]+)"\)/g)].map((match) => match[1]!);
+    expect(asked.length).toBeGreaterThan(0);
+    for (const url of asked) expect(served).toContain(url);
+  });
+
+  it("ships the font as a real woff2 file", () => {
+    const font = FONT_FILES[0]!;
+    expect(new TextDecoder().decode(font.bytes.slice(0, 4))).toBe("wOF2");
+  });
+});
+
+describe("security headers", () => {
+  it("allows the inline JSON-LD by hash rather than unsafe-inline", () => {
+    const html = renderIndex();
+    const script = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]!;
+    const hash = createHash("sha256").update(script, "utf8").digest("base64");
+    expect(CONTENT_SECURITY_POLICY).toContain(`'sha256-${hash}'`);
+    expect(CONTENT_SECURITY_POLICY).not.toContain("unsafe-inline");
+  });
+
+  it("keeps every allowed source on the site's own origin", () => {
+    expect(CONTENT_SECURITY_POLICY).not.toContain("fonts.googleapis.com");
+    expect(CONTENT_SECURITY_POLICY).not.toContain("fonts.gstatic.com");
+    expect(CONTENT_SECURITY_POLICY).toContain("default-src 'self'");
+  });
+});
+
+describe("project preview cards", () => {
+  const decode = (png: Uint8Array): Uint8Array => {
+    const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
+    const idat: Uint8Array[] = [];
+    let offset = 8;
+    while (offset < png.length) {
+      const length = view.getUint32(offset);
+      const type = new TextDecoder().decode(png.subarray(offset + 4, offset + 8));
+      if (type === "IDAT") idat.push(png.subarray(offset + 8, offset + 8 + length));
+      offset += 12 + length;
+    }
+    return inflateSync(Buffer.concat(idat.map((part) => Buffer.from(part))));
+  };
+
+  /** The lit pixels of one band: every pixel that is not the background. */
+  const lit = (raw: Uint8Array, from: number, to: number): number[] => {
+    const pixels: number[] = [];
+    for (let y = from; y < to; y++) {
+      for (let x = 0; x < OG_IMAGE_WIDTH; x++) {
+        const row = y * (1 + OG_IMAGE_WIDTH * 3);
+        const [r, g, b] = [raw[row + 1 + x * 3]!, raw[row + 2 + x * 3]!, raw[row + 3 + x * 3]!];
+        if (r !== 16 || g !== 23 || b !== 26) pixels.push(x);
+      }
+    }
+    return pixels;
+  };
+
+  it("gives every project a card of its own", () => {
+    expect(OG_CARDS).toHaveLength(PROJECTS.length + 1);
+    for (const project of PROJECTS) {
+      const card = OG_CARDS.find((entry) => entry.slug === project.slug)!;
+      expect(card.route).toBe(`og/${project.slug}.png`);
+      expect(card.alt).toBe(`${project.name} — ${project.tagline}.`);
+    }
+  });
+
+  it("draws each project card with a title and a tagline inside the margins", () => {
+    for (const project of PROJECTS) {
+      const card = OG_CARDS.find((entry) => entry.slug === project.slug)!;
+      const raw = decode(card.bytes);
+      const title = lit(raw, 280, 380);
+      const tagline = lit(raw, 390, 495);
+      expect(title.length).toBeGreaterThan(200);
+      expect(tagline.length).toBeGreaterThan(100);
+      expect(Math.min(...title)).toBeGreaterThanOrEqual(96);
+      expect(Math.max(...title)).toBeLessThan(OG_IMAGE_WIDTH - 96);
+      expect(Math.max(...tagline)).toBeLessThan(OG_IMAGE_WIDTH - 96);
+    }
+  });
+
+  it("points a shared project link at that project's card", () => {
+    const project = PROJECTS[0]!;
+    const html = renderProject(project);
+    expect(html).toContain(`<meta property="og:image" content="${SITE_URL}/og/${project.slug}.png">`);
+    expect(html).toContain(`<meta property="og:image:alt" content="${project.name} — ${project.tagline}.">`);
   });
 });

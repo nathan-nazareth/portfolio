@@ -6,7 +6,8 @@
  */
 import { PROJECTS, PROFILE, type Project } from "../../projects/index.ts";
 import { SITE_URL } from "../config.ts";
-import { OG_IMAGE_ALT, OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from "./og.ts";
+import { JSON_LD } from "./jsonld.ts";
+import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, ogCard, type OgCard } from "./og.ts";
 
 const STATUS_LABEL: Record<Project["status"], string> = {
   shipped: "shipped",
@@ -22,23 +23,15 @@ const escape = (value: string): string =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
-// JSON-LD carries only static config, so a closing `</script>` can never occur in it.
-const JSON_LD = JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: PROFILE.name,
-  url: SITE_URL,
-  sameAs: [PROFILE.github],
-});
 
 // Canonical URL, Open Graph extras and JSON-LD only on real pages, never on the 404.
-const seoHead = (title: string, description: string, path: string): string => `
+const seoHead = (title: string, description: string, path: string, image: OgCard): string => `
 <meta property="og:url" content="${SITE_URL}${path}">
 <link rel="canonical" href="${SITE_URL}${path}">
-<meta property="og:image" content="${SITE_URL}/og.png">
+<meta property="og:image" content="${SITE_URL}/${image.route}">
 <meta property="og:image:width" content="${OG_IMAGE_WIDTH}">
 <meta property="og:image:height" content="${OG_IMAGE_HEIGHT}">
-<meta property="og:image:alt" content="${escape(OG_IMAGE_ALT)}">
+<meta property="og:image:alt" content="${escape(image.alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escape(title)}">
 <meta name="twitter:description" content="${escape(description)}">
@@ -46,7 +39,17 @@ const seoHead = (title: string, description: string, path: string): string => `
 <meta name="theme-color" content="#10171a" media="(prefers-color-scheme: dark)">
 <script type="application/ld+json">${JSON_LD}</script>`;
 
-const layout = (title: string, description: string, body: string, path?: string): string => `<!doctype html>
+type Page = {
+  title: string;
+  description: string;
+  body: string;
+  /** The page's address on the site; absent on the 404. */
+  path?: string;
+  /** The preview card the page shows when it is shared. */
+  image?: OgCard;
+};
+
+const layout = ({ title, description, body, path, image }: Page): string => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -56,16 +59,13 @@ const layout = (title: string, description: string, body: string, path?: string)
 <meta property="og:title" content="${escape(title)}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="website">
-${path ? seoHead(title, description, path) : ""}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,550;9..144,600&display=swap">
+${path && image ? seoHead(title, description, path, image) : ""}
 <link rel="stylesheet" href="/styles.css">
+<link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="wrap">
 <nav class="top" aria-label="Primary">
   <div class="wrap bar">
     <a class="home" href="/">Nathan Nazareth</a>
@@ -76,7 +76,6 @@ ${path ? seoHead(title, description, path) : ""}
     </div>
   </div>
 </nav>
-</div>
 <main id="main">
 ${body}
 </main>
@@ -147,12 +146,13 @@ ${items}
 </section>
 </div>`;
 
-  return layout(
-    `${PROFILE.name} — portfolio`,
-    `${PROFILE.tagline} Selected work: ${PROJECTS.map((p) => p.name).join(", ")}.`,
+  return layout({
+    title: `${PROFILE.name} — portfolio`,
+    description: `${PROFILE.tagline} Selected work: ${PROJECTS.map((p) => p.name).join(", ")}.`,
     body,
-    "/",
-  );
+    path: "/",
+    image: ogCard(""),
+  });
 };
 
 export const renderProject = (project: Project): string => {
@@ -197,12 +197,13 @@ ${paragraphs}
 ${moreNav}
 </div>`;
 
-  return layout(
-    `${project.name} — ${PROFILE.name}`,
-    project.tagline,
+  return layout({
+    title: `${project.name} — ${PROFILE.name}`,
+    description: project.tagline,
     body,
-    `/projects/${project.slug}`,
-  );
+    path: `/projects/${project.slug}`,
+    image: ogCard(project.slug),
+  });
 };
 
 export const renderNotFound = (): string => {
@@ -212,7 +213,7 @@ export const renderNotFound = (): string => {
 <p class="lede">That page does not exist — the ones that do are in the <a href="/#projects">project list</a>.</p>
 </header>
 </div>`;
-  return layout(`Not found — ${PROFILE.name}`, "That page does not exist.", body);
+  return layout({ title: `Not found — ${PROFILE.name}`, description: "That page does not exist.", body });
 };
 
 export const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0b7d5e"/><path d="M8 23 L16 7 L24 23" fill="none" stroke="#f9faf7" stroke-width="2.4" stroke-linejoin="round"/><path d="M11.5 18.5 H20.5" stroke="#f9faf7" stroke-width="2.4"/></svg>

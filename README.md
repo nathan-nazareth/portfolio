@@ -1,13 +1,52 @@
 # portfolio
 
-Personal portfolio website. Empty scaffold — content and tooling land here next.
+Nathan Nazareth's portfolio site: a static, zero-JavaScript site built from TypeScript at build time and served as Cloudflare Workers static assets.
 
-## Status
+## What it is
 
-Placeholder repository. Nothing to build or run yet.
+- One page per project, plus an index and a 404, all generated from the project list.
+- No JavaScript reaches the browser. One stylesheet, one self-hosted display font.
+- The Open Graph card, JSON-LD, sitemap, robots.txt and security headers are generated alongside the pages.
+- Every project gets its own preview card, so a shared project link shows that project.
 
-## Planned
+## Layout
 
-- Stack and framework: _to be decided_
-- Content source: _to be decided_
-- Deployment target: _to be decided_
+| path | what lives there |
+| --- | --- |
+| `src/packages/projects` | the project list and the profile |
+| `src/packages/site` | the renderer, styles, fonts, headers, preview card |
+| `scripts/build-site.ts` | writes `dist/` |
+| `src/packages/*/tests` | behavioural tests, one file per package |
+
+Both packages are deep modules: import them through their entry points (`src/packages/projects/index.ts`, `src/packages/site/index.ts`), never their internals. `npm run lint:boundaries` enforces that, including for tests.
+
+## Commands
+
+| command | what it does |
+| --- | --- |
+| `npm run build` | renders the site into `dist/` |
+| `npm test` | runs the vitest suite |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint:boundaries` | dependency-cruiser rules |
+| `npm run check` | typecheck, boundaries, tests, build (which checks internal links) |
+| `npm run deploy` | build, then `wrangler deploy` |
+
+## Editing content
+
+Edit `src/packages/projects/lib/data.ts`. The build fails on unsound data: duplicate slugs, empty copy, links that are not `https` URLs, a shipped project with nowhere to link.
+
+The preview card draws the project name and tagline with a bitmap font that covers `A–Z`, a comma, a colon, a hyphen, a period and a space. Anything else fails the build rather than drawing a blank.
+
+The build also checks every internal link in every page: a link to a page or a fragment that does not exist fails the build.
+
+## Deploying
+
+`npm run deploy` publishes `dist/` as Workers static assets. `wrangler.jsonc` points at `dist/` and serves `404.html` for unknown paths. The live site is <https://portfolio.n8-nazareth.workers.dev>.
+
+## Notes
+
+- Fraunces is vendored at `src/packages/site/assets/fonts/`. The site makes no third-party request.
+- The Content-Security-Policy allows the inline JSON-LD by hash, so it stays strict without `'unsafe-inline'`.
+- The preview card is drawn from the project list. Cards live at `/og.png` and `/og/<slug>.png`.
+- The tests check that every page balances its tags, that the JSON-LD parses, and that each page keeps its own preview card.
+- `HSTS`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` and `frame-ancestors 'none'` are set for every response; fonts and preview cards are cached for a week.

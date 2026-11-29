@@ -1,0 +1,51 @@
+/**
+ * Soundness checks for the project data.
+ *
+ * The list is edited by hand, so the mistakes that break the site — two
+ * projects sharing a slug, a link that is not a URL, a live project with
+ * nowhere to go — are caught before the pages are written.
+ */
+import type { Project } from "./data.ts";
+
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const YEAR = /^\d{4}$/;
+
+/** The problems with the project list, empty when the list is sound. */
+export const validateProjects = (projects: readonly Project[]): string[] => {
+  const problems: string[] = [];
+  const slugs = new Map<string, string>();
+
+  for (const project of projects) {
+    const at = `project "${project.name}"`;
+    if (project.name.trim() === "") problems.push(`${at}: name is empty`);
+    if (project.tagline.trim() === "") problems.push(`${at}: tagline is empty`);
+    if (project.summary.trim() === "") problems.push(`${at}: summary is empty`);
+    if (project.detail.length === 0) problems.push(`${at}: has no detail paragraphs`);
+    if (!SLUG.test(project.slug)) problems.push(`${at}: slug "${project.slug}" is not kebab-case`);
+    const twin = slugs.get(project.slug);
+    if (twin !== undefined) problems.push(`${at}: slug "${project.slug}" is already used by "${twin}"`);
+    else slugs.set(project.slug, project.name);
+    if (!YEAR.test(project.year)) problems.push(`${at}: year "${project.year}" is not a year`);
+    if (project.source !== undefined && !project.source.startsWith("https://")) {
+      problems.push(`${at}: source "${project.source}" is not an https URL`);
+    }
+    for (const link of project.links) {
+      if (link.label.trim() === "") problems.push(`${at}: a link has no label`);
+      if (!link.href.startsWith("https://")) problems.push(`${at}: link "${link.href}" is not an https URL`);
+    }
+    if (project.status === "shipped" && project.links.length === 0) {
+      problems.push(`${at}: is shipped but has no link`);
+    }
+  }
+
+  return problems;
+};
+
+/** The problems with the profile, empty when it is sound. */
+export const validateProfile = (profile: { name: string; handle: string; github: string }): string[] => {
+  const problems: string[] = [];
+  if (profile.name.trim() === "") problems.push("profile: name is empty");
+  if (!/^[a-z0-9-]+$/.test(profile.handle)) problems.push(`profile: handle "${profile.handle}" is not a slug`);
+  if (!profile.github.startsWith("https://")) problems.push(`profile: github "${profile.github}" is not an https URL`);
+  return problems;
+};

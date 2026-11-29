@@ -1,0 +1,49 @@
+/**
+ * The structured-data payload.
+ *
+ * One place, because the page renderer embeds it and the security headers
+ * hash those exact bytes. The graph describes the person, the site and the
+ * work, which is what a search engine can show a visitor.
+ */
+import { PROJECTS, PROFILE } from "../../projects/index.ts";
+import { SITE_URL } from "../config.ts";
+
+const PERSON_ID = `${SITE_URL}/#person`;
+
+// JSON-LD carries only static config, so a closing `</script>` can never occur in it.
+export const JSON_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": PERSON_ID,
+      name: PROFILE.name,
+      url: SITE_URL,
+      sameAs: [PROFILE.github],
+      description: PROFILE.intro,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: PROFILE.name,
+      description: PROFILE.tagline,
+      inLanguage: "en",
+      author: { "@id": PERSON_ID },
+    },
+    {
+      "@type": "ItemList",
+      name: "Selected work",
+      itemListElement: PROJECTS.map((project, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "CreativeWork",
+          name: project.name,
+          description: project.summary,
+          url: `${SITE_URL}/projects/${project.slug}`,
+        },
+      })),
+    },
+  ],
+});
