@@ -22,7 +22,6 @@ export type Project = {
   /** Public source URL, when the repository is public. */
   source?: string;
   links: ProjectLink[];
-  featured: boolean;
 };
 
 export const PROJECTS: Project[] = [
@@ -36,6 +35,7 @@ export const PROJECTS: Project[] = [
       "The hard part was never the arithmetic. It was making the roster defensible: every fighter carries an age effect, an effective-power rating and a set of canon notes, and every verdict is checked against the outcome the books actually describe.",
       "Around that sits a site that has grown into a habit: a night-shift arena that runs matches on a timer, a guide with entries, places and articles, and a duel archive that remembers what happened.",
       "Runs on Bun with a SQLite database in the browser and a Cloudflare Worker in front of it. The whole history was rewritten to keep the source of the material out of the repository, so the books are quoted in the prose and nowhere else.",
+      "The source is private; happy to walk through it in an interview.",
     ],
     stack: ["TypeScript", "Bun", "Cloudflare Workers", "SQLite"],
     year: "2026",
@@ -43,7 +43,6 @@ export const PROJECTS: Project[] = [
     links: [
       { label: "Live site", href: "https://westmarch.n8-nazareth.workers.dev" },
     ],
-    featured: true,
   },
   {
     slug: "star-wars",
@@ -54,13 +53,12 @@ export const PROJECTS: Project[] = [
     detail: [
       "The constraint that shaped it: no downloaded assets. Audio is synthesized, the lightsaber is geometry rather than a sprite sheet, and the whole thing ships as a single app you can open in a browser.",
       "The campaign follows the films in order, so the missions arrive in the sequence they were released.",
-      "Built with React and Three.js on top of Vite. The source stays private while the trademark does.",
+      "Built with React and Three.js on top of Vite. The source stays private; the trademark is not mine.",
     ],
     stack: ["TypeScript", "React", "Three.js", "Vite"],
     year: "2026",
     status: "in development",
     links: [],
-    featured: true,
   },
   {
     slug: "super-gemini-bros",
@@ -80,7 +78,6 @@ export const PROJECTS: Project[] = [
     links: [
       { label: "Live site", href: "https://super-gemini-bros.vercel.app" },
     ],
-    featured: true,
   },
   {
     slug: "lord-of-the-rinse",
@@ -100,7 +97,6 @@ export const PROJECTS: Project[] = [
     links: [
       { label: "Live site", href: "https://lord-of-the-rinse.vercel.app" },
     ],
-    featured: true,
   },
   {
     slug: "middle-earth-merriment",
@@ -111,14 +107,13 @@ export const PROJECTS: Project[] = [
     detail: [
       "Three heroes with real differences — Legolas is fast and fragile, Gimli is slow and hits like a hammer, Aragorn sits between them — fighting through a world that changes colour and light as the day turns.",
       "TanStack Start for the routing and server, React for the game itself, Radix and shadcn for the parts around it.",
+      "The source is private; happy to walk through it in an interview.",
     ],
     stack: ["TypeScript", "TanStack Start", "React", "Vite"],
     year: "2026",
     status: "live",
-    links: [
-      { label: "Live site", href: "https://middle-earth-merriment.vercel.app" },
-    ],
-    featured: true,
+    // The only live deployment is Gerson's (see DECISIONS.md), so no links yet.
+    links: [],
   },
 ];
 

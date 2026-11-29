@@ -124,9 +124,17 @@ Verified 2026-11-24 against `origin/main` (not just the working tree):
   religion-duel, middle-earth-merriment, and — note — **Super-Gemini-Bros** and
   **lord-of-the-rinse-old**).
 
-## Not yet decided (Round 3 never ran)
-- Confirmed list of repos to feature + the copy for each case study
-- Page/section structure of the site
-- Contact method (email vs GitHub issues vs form)
-- Visual direction
+## Portfolio site — hardening pass 2026-11-26
+
+| Question | Decision |
+|---|---|
+| Visual direction v2 | Light paper theme, Fraunces headings (Google Fonts), recorded above. **Dark mode** via `prefers-color-scheme` reuses the same CSS variables. |
+| Discovery | Canonical URLs, `og:url`, JSON-LD `Person`, `sitemap.xml`, and a sitemap pointer in robots.txt. |
+| Link previews | `og.png` generated at build time by the site package — a dependency-free PNG encoder with a 5×7 bitmap font. No design tool, no binary asset to go stale. |
+| Security headers | `_headers` written into `dist/`: nosniff, referrer policy, `frame-ancestors 'none'`, minimal CSP that allows Google Fonts only. |
+| Navigation | Prev/next links between project pages; skip-to-content link and a `<main>` landmark for keyboard users. |
+| `example` package | **Deleted.** Real packages landed long ago; `site` is now the reference package (`src/packages/README.md`). |
+
+## Not yet decided
+
 - Whether a custom domain is wanted (no payment method at 14 → free subdomain for now)

@@ -38,11 +38,11 @@ re-publishes internals you meant to hide, and the boundary rule then has
 nothing left to protect. Expose several small entry points instead of
 re-exporting a subtree through one index.
 
-## Copy-me template
+## The reference package
 
-`src/packages/example/` is a starter template — copy it, or delete it when a
-real package lands. `index.ts` delegates to `lib/impl.ts`; the test imports
-only `../index`.
+`src/packages/site/` is the living example of the shape: `index.ts` and
+`config.ts` are the entry points, `lib/` holds the implementation, `tests/`
+exercises the entry points. Copy that structure for a new package.
 
 ## Running the checks
 
