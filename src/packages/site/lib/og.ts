@@ -183,9 +183,9 @@ const renderOgCard = (title: string, subtitle: string): Uint8Array => {
 
   fill(0, 0, WIDTH, HEIGHT, BG);
   roundRect(96, 120, 128, 128, 28, ACCENT);
-  thickLine(128, 212, 160, 148, 5, PAPER);
-  thickLine(160, 148, 192, 212, 5, PAPER);
-  thickLine(146, 196, 178, 196, 5, PAPER);
+  thickLine(132, 156, 132, 212, 5, PAPER);
+  thickLine(134, 156, 186, 212, 5, PAPER);
+  thickLine(184, 212, 184, 156, 5, PAPER);
   drawText(head, MARGIN, TITLE_TOP, titleScale, INK);
   subtitleLines.forEach((line, index) => {
     drawText(line, MARGIN, SUBTITLE_TOP + index * (7 * subtitleScale + SUBTITLE_GAP), subtitleScale, MUTED);

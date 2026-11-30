@@ -244,7 +244,7 @@ ${links}
   });
 };
 
-export const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0b7d5e"/><path d="M8 23 L16 7 L24 23" fill="none" stroke="#f9faf7" stroke-width="2.4" stroke-linejoin="round"/><path d="M11.5 18.5 H20.5" stroke="#f9faf7" stroke-width="2.4"/></svg>
+export const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0b7d5e"/><path d="M9.5 23V9L22.5 23V9" fill="none" stroke="#f9faf7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 `;
 
 export const ROBOTS = `User-agent: *
