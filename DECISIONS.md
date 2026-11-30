@@ -210,3 +210,14 @@ Verified 2026-11-24 against `origin/main` (not just the working tree):
 | The colour | The stack tags sit on the sage tint in the dark charcoal ink under a translucent hairline. The status badge keeps the deep green of a shipped project and the amber of one in development. |
 | The row | The tag list is a flex row that wraps, with an 8px gap, so the tags sit in a tidy line above the live link. |
 | The proof | Headless Chrome over CDP against the built site: every chip 24px tall with the text 4px above and 4px below its edge, an 8px gap between chips, no horizontal overflow at 320px, and the dark palette carried by the tokens. |
+
+## Portfolio site — the mark and the deploy 2026-11-30
+
+| Question | Decision |
+| --- | --- |
+| The mark | The site mark is an N drawn as one pipe run, two stems and a diagonal, on the accent tile. It is the favicon and it is the tile on the social card. |
+| Why an N | The old mark was an A, which is nowhere in the name. The site belongs to Nathan Nazareth and sells the plumbing in between, so a pipe run says the initial and the trade in the same stroke. |
+| The size | The stroke is 3.2 units on a 32 unit tile, so the mark still reads as an N at 16 px. |
+| The deploy | The deploy came from a clean worktree at the pushed commit, not from the working tree, because another session was editing the same checkout at the time. |
+| The proof | The deployed favicon and og.png match the build of commit `4d2810a` byte for byte, the live chips measure 24 px with the text 4 px above and 4 px below, and the CI check on the commit passed. |
+| Left alone | iOS and Android home screens still show a page screenshot, because there is no PNG apple-touch-icon. The SVG icon is what every browser tab uses. |
