@@ -8,6 +8,7 @@ Nathan Nazareth's portfolio site: a static, zero-JavaScript site built from Type
 - No JavaScript reaches the browser. One stylesheet, one self-hosted display font.
 - The Open Graph card, JSON-LD, sitemap, robots.txt and security headers are generated alongside the pages.
 - Every project gets its own preview card, so a shared project link shows that project.
+- A project can show a screenshot; the package ships the file and the page serves it.
 
 ## Layout
 
@@ -29,6 +30,7 @@ Both packages are deep modules: import them through their entry points (`src/pac
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint:boundaries` | dependency-cruiser rules |
 | `npm run validate` | checks the built pages with html-validate |
+| `npm run check:links` | asks every external link the site points at |
 | `npm run check` | typecheck, boundaries, tests, build (which checks internal links), validate |
 | `npm run deploy` | build, then `wrangler deploy` |
 
@@ -42,6 +44,10 @@ The preview card draws the project name and tagline with a bitmap font that cove
 
 The build also checks every internal link in every page: a link to a page or a fragment that does not exist fails the build.
 
+`npm run check:links` checks the links that leave the site. A missing page fails; a rate limit or a timeout is only a warning.
+
+A screenshot lives in `src/packages/projects/assets/`. Give the project a `shot` with its route, alt text and size, and the build refuses a shot the package does not ship.
+
 ## Deploying
 
 `npm run deploy` publishes `dist/` as Workers static assets. `wrangler.jsonc` points at `dist/` and serves `404.html` for unknown paths. The live site is <https://portfolio.n8-nazareth.workers.dev>.
@@ -52,5 +58,6 @@ The build also checks every internal link in every page: a link to a page or a f
 - The vendored font is instanced: one optical size, weights 500 to 700, 32 KB. A metric-matched Georgia fallback stands in until it loads, so the swap does not move the text.
 - The Content-Security-Policy allows the inline JSON-LD by hash, so it stays strict without `'unsafe-inline'`.
 - The preview card is drawn from the project list. Cards live at `/og.png` and `/og/<slug>.png`.
+- Screenshots live in `src/packages/projects/assets/` and are served from `/shots/<file>`. The one on the site is a WebP, 16 KB, shot in the repository of the project it shows.
 - The tests check that every page balances its tags, that the JSON-LD parses, and that each page keeps its own preview card.
 - `HSTS`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` and `frame-ancestors 'none'` are set for every response; fonts and preview cards are cached for a week.

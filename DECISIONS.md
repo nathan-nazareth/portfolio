@@ -170,3 +170,19 @@ Verified 2026-11-24 against `origin/main` (not just the working tree):
 | Which font file | The vendored Fraunces file was the full variable font: 67 KB, with an optical size axis and weights from 100 to 900. The site only ever asks for weights 550 and 600. The file is now instanced to one optical size (36) with weights 500 to 700: 32 KB, the same 222 glyphs, and both weights still render for real instead of being synthesised. |
 | The trade | One optical size for every size is a compromise: the browser used to pick one per element size. The headings change very slightly. The file is in git history if the old cut is wanted back. |
 | The swap | `font-display: swap` paints the fallback first and swaps when the font lands, which moved the headings. A metric-matched fallback face now stands in: Georgia, scaled to 109% to Fraunces' advance width, with the same ascent and descent, so the line breaks and the baseline do not move. |
+
+## Portfolio site — links, screenshots and the 404 2026-11-30
+
+| Question | Decision |
+|---|---|
+| Dead links | The live link on the Super Gemini Bros card answered 404 while the card looked healthy. `scripts/check-links.ts` now asks every external link the site points at: a missing page fails, a rate limit or a timeout is only a warning. CI runs it as its own job, so the next dead link stops the build. |
+| The live address | The card now points at `super-gemini-bros.n8-nazareth.workers.dev`, the deployment that answers. |
+| What the card says | The repository behind that link now ships Super Middle Earth Bros, a Mario-style platformer, and there is no Gemini API anywhere in it. The card was renamed and rewritten to match the code its link opens. |
+| Shadows of Middle-earth | It had no link because the only deployment anyone had was another person's. The author's own deployment answers, so the project has a live link again. Star Wars is the one project still without a live link: its worker still answers "Hello world". |
+| Super Kart | Public the whole time, with a source repository, a live build and a screenshot, and missing from the site. It is the sixth project. |
+| Where the screenshot lives | The projects package owns its assets and exports the bytes, the way the site package owns its fonts. `validate()` refuses a screenshot the package does not ship, so a card cannot point at a file that is not there. |
+| Image format | The source PNG was 44 KB. The WebP is 16 KB, and the page lost 28 KB. |
+| The 404 | It lists the projects that exist and carries `noindex`, so a wrong address sends the visitor somewhere and stays out of the index. |
+| Measured, not assumed | Headless Chrome over CDP, light and dark, 1280 px and 320 px, 32 page combinations: CLS 0, no contrast failure, no target under 24 px, no horizontal overflow at 320 px. |
+| Left alone | The asset URLs stay unversioned, so the cache headers stay as they are. Immutable caching needs versioned file names, and without them a changed font would sit stale for a year; the ETag revalidation Cloudflare already does costs one round trip a week. |
+| Still open | The contact address is still unpublished, so the site still has no mail link. |
