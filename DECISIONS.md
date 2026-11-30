@@ -188,3 +188,14 @@ Verified 2026-11-24 against `origin/main` (not just the working tree):
 | Left alone | The asset URLs stay unversioned, so the cache headers stay as they are. Immutable caching needs versioned file names, and without them a changed font would sit stale for a year; the ETag revalidation Cloudflare already does costs one round trip a week. |
 | Verified on the live host | 32 combinations over the deployed site, eight pages at 1280 px and 320 px in light and dark: no contrast failure, no target under 24 px, no horizontal overflow at 320 px, CLS 0. A wrong address answers 404 with `noindex`. |
 | Still open | The contact address is still unpublished, so the site still has no mail link. |
+
+## Portfolio site — the badges 2026-11-30
+
+| Question | Decision |
+|---|---|
+| The shape | The status and stack badges were pills, so a word like "TypeScript" came out as a long oval. Both are now rectangles with a 3 px radius and a 1 px hairline border. |
+| The type | The badges use the system monospace at 0.68 rem, upper case with wide tracking, so a technology name reads as a label and not as a sentence. The system face adds no font file, so the page keeps its single 32 KB webfont. |
+| The real cause | The oval came from a selector, not from a style. `ol.projects li` also matched the badges inside a project card, because they are descendants of the project `li`, so the card padding and the card top border landed on them as well. The card rules now read `ol.projects > li`, and the badges keep their own padding and border. |
+| The colour | The status keeps its meaning: green for shipped and live, amber for in development. The stack badges take a quiet tint and muted ink, so the title stays the loudest thing on the card. |
+| Verified | Headless Chrome over CDP against the built site, on the index and on a project page, at 1280 px and 320 px, in light, dark and print: the badges compute to a 3 px radius, a 1 px border and their own padding, and nothing overflows at 320 px. |
+| Left alone | The upper case is presentational. The DOM keeps the original words, so nothing about the content changes. |
