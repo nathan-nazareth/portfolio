@@ -249,6 +249,6 @@ footer .row { display: flex; justify-content: space-between; gap: 1rem; flex-wra
   a { color: #000; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; word-break: break-all; }
   h1, h2, h3 { break-after: avoid; }
-  li, .about-panel { break-inside: avoid; }
+  li, .about-panel, .shot { break-inside: avoid; }
 }
 `.trim();

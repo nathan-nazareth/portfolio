@@ -49,9 +49,11 @@ type Page = {
   image?: OgCard;
   /** Set on pages that should stay out of the index. */
   robots?: string;
+  /** The screenshot on the page, preloaded because it is the largest paint. */
+  preload?: string;
 };
 
-const layout = ({ title, description, body, path, image, robots }: Page): string => `<!DOCTYPE html>
+const layout = ({ title, description, body, path, image, robots, preload }: Page): string => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -65,7 +67,8 @@ const layout = ({ title, description, body, path, image, robots }: Page): string
 <meta property="og:type" content="website">
 ${path && image ? seoHead(title, description, path, image) : ""}
 <link rel="stylesheet" href="/styles.css">
-<link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>${preload === undefined ? "" : `
+<link rel="preload" href="/${escape(preload)}" as="image">`}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -212,6 +215,7 @@ ${moreNav}
     body,
     path: `/projects/${project.slug}`,
     image: ogCard(project.slug),
+    preload: project.shot?.route,
   });
 };
 

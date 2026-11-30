@@ -71,6 +71,7 @@ describe("rendering", () => {
     expect(html).toContain(`alt="${shot.alt}"`);
     expect(html).toContain(`width="${shot.width}"`);
     expect(html).toContain(`height="${shot.height}"`);
+    expect(html).toContain(`<link rel="preload" href="/${shot.route}" as="image">`);
   });
 
   it("leaves a project without a screenshot alone", () => {
