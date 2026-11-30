@@ -114,8 +114,8 @@ section { padding: 2.6rem 0 3.4rem; }
 h2 { font-size: 1.45rem; line-height: 1.2; margin: 0 0 1.6rem; }
 
 ol.projects { list-style: none; margin: 0; padding: 0; }
-ol.projects li { padding: 1.7rem 0; border-top: 1px solid var(--divider); }
-ol.projects li:first-child { border-top: 0; padding-top: 0.4rem; }
+ol.projects > li { padding: 1.7rem 0; border-top: 1px solid var(--divider); }
+ol.projects > li:first-child { border-top: 0; padding-top: 0.4rem; }
 
 .project-title { display: flex; align-items: baseline; gap: 0.8rem; flex-wrap: wrap; margin: 0 0 0.45rem; }
 .project-title h3 { font-size: 1.42rem; line-height: 1.2; margin: 0; }
@@ -125,15 +125,23 @@ ol.projects li:first-child { border-top: 0; padding-top: 0.4rem; }
 .project-title .year { font-size: 0.9rem; color: var(--muted); }
 
 .status {
-  font-size: 0.72rem;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.68rem;
   font-weight: 500;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--accent-deep);
   background: var(--tint);
-  padding: 0.18rem 0.6rem;
-  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent-deep) 22%, transparent);
+  padding: 0.22rem 0.55rem;
+  border-radius: 3px;
 }
-.status.development { color: var(--amber-ink); background: var(--amber-bg); }
+.status.development {
+  color: var(--amber-ink);
+  background: var(--amber-bg);
+  border-color: color-mix(in srgb, var(--amber-ink) 30%, transparent);
+}
 
 .shot { margin: 0 0 2.6rem; }
 .shot img {
@@ -148,11 +156,16 @@ ol.projects li:first-child { border-top: 0; padding-top: 0.4rem; }
 
 .stack-list { display: flex; flex-wrap: wrap; gap: 0.45rem; list-style: none; padding: 0; margin: 0 0 0.9rem; }
 .stack-list li {
-  font-size: 0.78rem;
-  color: var(--ink);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
   background: var(--tint);
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--muted) 20%, transparent);
+  padding: 0.22rem 0.55rem;
+  border-radius: 3px;
 }
 
 .links { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: 0.92rem; }

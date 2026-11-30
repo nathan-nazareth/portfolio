@@ -235,6 +235,19 @@ describe("og image", () => {
   });
 });
 
+describe("badges", () => {
+  it("draws the badges as rectangles, not pills", () => {
+    expect(STYLES).not.toContain("border-radius: 999px");
+    expect(STYLES).toMatch(/\.status \{[^}]*border-radius: 3px;/);
+    expect(STYLES).toMatch(/\.stack-list li \{[^}]*border-radius: 3px;/);
+  });
+
+  it("keeps the project card rules off the badges inside the card", () => {
+    expect(STYLES).toContain("ol.projects > li");
+    expect(STYLES).not.toMatch(/ol\.projects li/);
+  });
+});
+
 describe("self-hosted font", () => {
   it("asks no third party for the display font", () => {
     const html = renderIndex();
