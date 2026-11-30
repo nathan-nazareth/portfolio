@@ -199,3 +199,14 @@ Verified 2026-11-24 against `origin/main` (not just the working tree):
 | The colour | The status keeps its meaning: green for shipped and live, amber for in development. The stack badges take a quiet tint and muted ink, so the title stays the loudest thing on the card. |
 | Verified | Headless Chrome over CDP against the built site, on the index and on a project page, at 1280 px and 320 px, in light, dark and print: the badges compute to a 3 px radius, a 1 px border and their own padding, and nothing overflows at 320 px. |
 | Left alone | The upper case is presentational. The DOM keeps the original words, so nothing about the content changes. |
+
+## Portfolio site — the badges, revisited 2026-11-30
+
+| Question | Decision |
+| --- | --- |
+| The cause | The tall ovals in the deployed page came from the project card rules bleeding into the badges, not from the pill shape. The rectangle that answered them was a blunt fix: it kept the symptom away and lost the editorial look the deployed page already had. |
+| The shape | The badges are pills again, and they are the same pill. One rule gives the status badge and the stack tags an inline-flex box, centred text on a line-height of 1, 5px 12px padding, a 9999px radius and a 1px hairline border. Every chip is 24px tall. |
+| The type | The badges take the page sans at 0.75rem and weight 500, in the case the words are written in, so a technology name reads as a name and not as a label. |
+| The colour | The stack tags sit on the sage tint in the dark charcoal ink under a translucent hairline. The status badge keeps the deep green of a shipped project and the amber of one in development. |
+| The row | The tag list is a flex row that wraps, with an 8px gap, so the tags sit in a tidy line above the live link. |
+| The proof | Headless Chrome over CDP against the built site: every chip 24px tall with the text 4px above and 4px below its edge, an 8px gap between chips, no horizontal overflow at 320px, and the dark palette carried by the tokens. |
