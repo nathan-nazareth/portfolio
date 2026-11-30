@@ -10,6 +10,7 @@
     "lint:boundaries": "depcruise src/packages",
     "test": "vitest run",
     "validate": "html-validate \"dist/**/*.html\"",
+    "check:links": "node scripts/check-links.ts",
     "check": "npm run typecheck && npm run lint:boundaries && npm run test && npm run build && npm run validate"
   },
   "devDependencies": {

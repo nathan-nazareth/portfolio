@@ -1,0 +1,61 @@
+/**
+ * Check the links that leave the site.
+ *
+ * The build proves every internal link resolves inside `dist/`. Nothing
+ * proves the addresses we point at are still there: a dead "Live site" link
+ * looks like a working card until somebody clicks it.
+ *
+ * Only a missing page is a failure. Rate limits, timeouts and a server having
+ * a bad afternoon are warnings, so a flaky third party cannot redden the build.
+ */
+import { PROJECTS, PROFILE } from "../src/packages/projects/index.ts";
+
+const TIMEOUT_MS = 15000;
+
+type Result = { url: string; status: number; note: string };
+
+const externalUrls = (): string[] => {
+  const urls = new Set<string>([PROFILE.github]);
+  for (const project of PROJECTS) {
+    if (project.source !== undefined) urls.add(project.source);
+    for (const link of project.links) urls.add(link.href);
+  }
+  return [...urls];
+};
+
+const request = async (url: string): Promise<Result> => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const response = await fetch(url, {
+      redirect: "follow",
+      signal: controller.signal,
+      headers: { "user-agent": "portfolio-link-check" },
+    });
+    return { url, status: response.status, note: "" };
+  } catch (error) {
+    return { url, status: 0, note: error instanceof Error ? error.message : String(error) };
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+const results = await Promise.all(externalUrls().map(request));
+
+const failures = results.filter((r) => r.status === 404 || r.status === 410);
+const warnings = results.filter(
+  (r) => r.status !== 404 && r.status !== 410 && (r.status === 0 || r.status === 429 || r.status >= 500),
+);
+
+for (const result of results) {
+  const label = result.status === 0 ? "unreachable" : String(result.status);
+  const mark = failures.includes(result) ? "FAIL" : warnings.includes(result) ? "warn" : "ok";
+  console.log(`${mark.padEnd(4)} ${label.padEnd(10)} ${result.url}${result.note ? ` (${result.note})` : ""}`);
+}
+
+console.log(`\n${results.length} external links checked, ${failures.length} broken, ${warnings.length} uncertain`);
+
+if (failures.length > 0) {
+  console.error(`\nbroken links:\n${failures.map((f) => `  ${f.status} ${f.url}`).join("\n")}`);
+  process.exit(1);
+}
