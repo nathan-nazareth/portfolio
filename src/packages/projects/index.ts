@@ -12,5 +12,7 @@ if (problems.length > 0) {
 }
 
 export { PROJECTS, PROFILE } from "./lib/data.ts";
+export { SHOT_FILES, SHOT_ROUTES } from "./lib/shots.ts";
 export { validateProfile, validateProjects } from "./lib/validate.ts";
-export type { Project, ProjectLink } from "./lib/data.ts";
+export type { Project, ProjectLink, ProjectShot } from "./lib/data.ts";
+export type { ShotFile } from "./lib/shots.ts";

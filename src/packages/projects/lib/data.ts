@@ -21,6 +21,14 @@ export type Profile = {
   note: string;
 };
 
+export type ProjectShot = {
+  /** The path the screenshot is served from, relative to the site root. */
+  route: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
 export type Project = {
   slug: string;
   name: string;
@@ -33,6 +41,8 @@ export type Project = {
   /** Public source URL, when the repository is public. */
   source?: string;
   links: ProjectLink[];
+  /** A screenshot of the project, served from the site's own assets. */
+  shot?: ProjectShot;
 };
 
 export const PROJECTS: Project[] = [
@@ -73,21 +83,21 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "super-gemini-bros",
-    name: "Super Gemini Bros",
-    tagline: "A canvas game where Gemini draws the sprites and writes the sound",
+    name: "Super Middle Earth Bros",
+    tagline: "A Mario-style platformer with a Middle-earth skin",
     summary:
-      "A side-scrolling canvas game whose art and audio are generated rather than shipped: Gemini produces the game assets on demand and carries the conversation while you play.",
+      "Super Mario Bros physics on a Middle-earth skin: levels generated from set-pieces, eight power-ups, and a headless bot that plays the game on every run.",
     detail: [
-      "Instead of a sprite sheet, the game asks the model for the assets it needs, at the size it needs them, and drops them straight onto the canvas.",
-      "The AI is not bolted on afterwards — it is the asset pipeline, and the overlay is where you talk to it while the game runs.",
-      "React and Vite on the front, the Gemini API behind it.",
+      "The feel is the point: variable jump height, coyote time, jump buffering and stomp chains, with a camera that scrolls only once you push past its dead zone.",
+      "Levels are assembled from set-pieces under a passability contract, and a bot plays each one, so an unreachable jump cannot ship.",
+      "A headless smoke test mounts the real game in jsdom and pumps the fixed-step loop on every build; a star timer and a jet layer sit on top of the base feel.",
     ],
-    stack: ["TypeScript", "React", "Vite", "Gemini API"],
+    stack: ["TypeScript", "React", "Canvas", "Vite", "Wrangler", "Workers"],
     year: "2026",
     status: "live",
     source: "https://github.com/nathan-nazareth/Super-Gemini-Bros",
     links: [
-      { label: "Live site", href: "https://super-gemini-bros.vercel.app" },
+      { label: "Live site", href: "https://super-gemini-bros.n8-nazareth.workers.dev" },
     ],
   },
   {
@@ -123,8 +133,34 @@ export const PROJECTS: Project[] = [
     stack: ["TypeScript", "TanStack Start", "React", "Vite"],
     year: "2026",
     status: "live",
-    // The only live deployment is Gerson's (see DECISIONS.md), so no links yet.
-    links: [],
+    links: [
+      { label: "Live site", href: "https://middle-earth-merriment.n8-nazareth.workers.dev" },
+    ],
+  },
+  {
+    slug: "super-kart",
+    name: "Super Kart",
+    tagline: "A top-down Mario Kart-style racer built from scratch",
+    summary:
+      "Canvas 2D, TypeScript, zero runtime dependencies: three laps against three rivals, seen from behind your kart in a Mode 7-style perspective.",
+    detail: [
+      "The track is a closed Catmull-Rom circuit resampled to uniform arc length, so laps are counted by progress along the curve instead of by driving over a line.",
+      "Driving is a physics model with speed-dependent steering, a drift state machine that charges a mini-turbo, slow grass and bouncing walls. The rivals drive imperfect lines, so a player on full throttle is clearly faster.",
+      "Everything is drawn procedurally — perspective camera with fog, rumble strips, particles, HUD and minimap — and the logic modules are DOM-free, so the suite runs a whole headless AI race under node --test.",
+    ],
+    stack: ["TypeScript", "Canvas 2D", "No dependencies", "node --test"],
+    year: "2026",
+    status: "live",
+    source: "https://github.com/nathan-nazareth/mariokart-clone",
+    links: [
+      { label: "Live site", href: "https://mariokart-clone.n8-nazareth.workers.dev" },
+    ],
+    shot: {
+      route: "shots/super-kart.webp",
+      alt: "Super Kart seen from behind a kart on a track, with a minimap in the corner",
+      width: 1280,
+      height: 720,
+    },
   },
 ];
 
@@ -135,5 +171,5 @@ export const PROFILE: Profile = {
   tagline: "Games, tools and the plumbing in between.",
   intro:
     "I build things that run in a browser: game engines with a spine of canon behind them, small business tools that have to be right rather than impressive, and the deploys and data layers that keep them honest.",
-  note: "These five are the ones worth showing. Everything else is either private, or not finished enough to put a name on.",
+  note: "These six are the ones worth showing. Everything else is either private, or not finished enough to put a name on.",
 };

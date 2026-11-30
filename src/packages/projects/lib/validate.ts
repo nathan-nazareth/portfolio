@@ -6,6 +6,7 @@
  * nowhere to go — are caught before the pages are written.
  */
 import type { Profile, Project } from "./data.ts";
+import { SHOT_ROUTES } from "./shots.ts";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const YEAR = /^\d{4}$/;
@@ -45,6 +46,15 @@ export const validateProjects = (projects: readonly Project[]): string[] => {
     }
     if (project.status === "shipped" && project.links.length === 0) {
       problems.push(`${at}: is shipped but has no link`);
+    }
+    if (project.shot !== undefined) {
+      if (!SHOT_ROUTES.includes(project.shot.route)) {
+        problems.push(`${at}: shot "${project.shot.route}" is not a file the package ships`);
+      }
+      if (project.shot.alt.trim() === "") problems.push(`${at}: shot has no alt text`);
+      if (project.shot.width <= 0 || project.shot.height <= 0) {
+        problems.push(`${at}: shot has no size`);
+      }
     }
   }
 

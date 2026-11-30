@@ -37,6 +37,20 @@ describe("project data", () => {
     expect(validateProjects([project({ status: "shipped" })])[0]).toContain("has no link");
   });
 
+  it("catches a screenshot the package does not ship", () => {
+    const problems = validateProjects([
+      project({ shot: { route: "shots/nowhere.png", alt: "A thing", width: 10, height: 10 } }),
+    ]);
+    expect(problems[0]).toContain('shot "shots/nowhere.png" is not a file the package ships');
+  });
+
+  it("catches a screenshot with no alt text", () => {
+    const problems = validateProjects([
+      project({ shot: { route: "shots/super-kart.webp", alt: "  ", width: 10, height: 10 } }),
+    ]);
+    expect(problems[0]).toContain("shot has no alt text");
+  });
+
   it("leaves a live project without a link alone", () => {
     expect(validateProjects([project({ status: "live" })])).toEqual([]);
   });
