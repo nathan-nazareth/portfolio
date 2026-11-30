@@ -73,7 +73,8 @@ ${path && image ? seoHead(title, description, path, image) : ""}
     <div class="links">
       <a href="/#projects">Projects</a>
       <a href="/#about">About</a>
-      <a href="${PROFILE.github}">GitHub</a>
+      <a href="${PROFILE.github}">GitHub</a>${PROFILE.email ? `
+      <a href="mailto:${escape(PROFILE.email)}">Email</a>` : ""}
     </div>
   </div>
 </nav>
@@ -83,7 +84,8 @@ ${body}
 <footer>
 <div class="wrap">
   <div class="row">
-    <span>${escape(PROFILE.name)} — ${escape(PROFILE.handle)}</span>
+    <span>${escape(PROFILE.name)} — ${escape(PROFILE.handle)}</span>${PROFILE.email ? `
+    <span><a href="mailto:${escape(PROFILE.email)}">${escape(PROFILE.email)}</a></span>` : ""}
     <span>Built with TypeScript, deployed on Cloudflare</span>
   </div>
 </div>

@@ -20,6 +20,7 @@ export const JSON_LD = JSON.stringify({
       name: PROFILE.name,
       url: SITE_URL,
       sameAs: [PROFILE.github],
+      ...(PROFILE.email ? { email: PROFILE.email } : {}),
       description: PROFILE.intro,
     },
     {

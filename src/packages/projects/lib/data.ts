@@ -10,6 +10,17 @@ export type ProjectLink = {
   href: string;
 };
 
+export type Profile = {
+  name: string;
+  handle: string;
+  github: string;
+  /** The address a visitor can write to, when the author publishes one. */
+  email?: string;
+  tagline: string;
+  intro: string;
+  note: string;
+};
+
 export type Project = {
   slug: string;
   name: string;
@@ -117,7 +128,7 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export const PROFILE = {
+export const PROFILE: Profile = {
   name: "Nathan Nazareth",
   handle: "nathan-nazareth",
   github: "https://github.com/nathan-nazareth",

@@ -61,6 +61,13 @@ describe("project data", () => {
   });
 
   it("catches a profile that cannot be linked to", () => {
-    expect(validateProfile({ name: "N", handle: "not a handle", github: "http://x" })).toHaveLength(2);
+    expect(
+      validateProfile({ ...PROFILE, name: "N", handle: "not a handle", github: "http://x" }),
+    ).toHaveLength(2);
+  });
+
+  it("accepts a published email address and rejects a broken one", () => {
+    expect(validateProfile({ ...PROFILE, email: "nathan@example.com" })).toEqual([]);
+    expect(validateProfile({ ...PROFILE, email: "not-an-address" })).toHaveLength(1);
   });
 });

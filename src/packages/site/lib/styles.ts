@@ -16,7 +16,7 @@ export const STYLES = `
 @font-face {
   font-family: "Fraunces Fallback";
   src: local("Georgia"), local("Times New Roman");
-  size-adjust: 109%;
+  size-adjust: 106%;
   ascent-override: 97.8%;
   descent-override: 25.5%;
   line-gap-override: 0%;

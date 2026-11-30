@@ -21,7 +21,7 @@ import {
   renderNotFound,
   renderProject,
 } from "../index.ts";
-import { PROJECTS, type Project } from "../../projects/index.ts";
+import { PROFILE, PROJECTS, type Project } from "../../projects/index.ts";
 
 describe("rendering", () => {
   it("lists every project on the index page", () => {
@@ -75,6 +75,18 @@ describe("rendering", () => {
 
   it("keeps the favicon as a real svg", () => {
     expect(FAVICON).toContain("<svg");
+  });
+
+  it("shows a way to write only when the profile publishes an address", () => {
+    expect(renderIndex()).not.toContain("mailto:");
+    PROFILE.email = "nathan@example.com";
+    try {
+      const html = renderIndex();
+      expect(html).toContain('<a href="mailto:nathan@example.com">Email</a>');
+      expect(html).toContain("mailto:nathan@example.com");
+    } finally {
+      delete PROFILE.email;
+    }
   });
 
   it("balances the tags in every page", () => {
@@ -228,7 +240,9 @@ describe("self-hosted font", () => {
     const display = stacks.filter((stack) => stack.includes('"Fraunces"') && stack.includes(","));
     expect(display.length).toBeGreaterThan(0);
     for (const stack of display) expect(stack).toContain('"Fraunces Fallback"');
-    expect(STYLES).toContain("size-adjust:");
+    // 106% is the measured width match against the site's own display text.
+    expect(STYLES).toContain("size-adjust: 106%");
+    expect(STYLES).toContain("ascent-override: 97.8%");
   });
 });
 

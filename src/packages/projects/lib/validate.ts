@@ -5,7 +5,7 @@
  * projects sharing a slug, a link that is not a URL, a live project with
  * nowhere to go — are caught before the pages are written.
  */
-import type { Project } from "./data.ts";
+import type { Profile, Project } from "./data.ts";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const YEAR = /^\d{4}$/;
@@ -52,10 +52,13 @@ export const validateProjects = (projects: readonly Project[]): string[] => {
 };
 
 /** The problems with the profile, empty when it is sound. */
-export const validateProfile = (profile: { name: string; handle: string; github: string }): string[] => {
+export const validateProfile = (profile: Profile): string[] => {
   const problems: string[] = [];
   if (profile.name.trim() === "") problems.push("profile: name is empty");
   if (!/^[a-z0-9-]+$/.test(profile.handle)) problems.push(`profile: handle "${profile.handle}" is not a slug`);
   if (!isHttpsUrl(profile.github)) problems.push(`profile: github "${profile.github}" is not an https URL`);
+  if (profile.email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) {
+    problems.push(`profile: email "${profile.email}" is not an address`);
+  }
   return problems;
 };

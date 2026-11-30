@@ -28,12 +28,15 @@ Both packages are deep modules: import them through their entry points (`src/pac
 | `npm test` | runs the vitest suite |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint:boundaries` | dependency-cruiser rules |
-| `npm run check` | typecheck, boundaries, tests, build (which checks internal links) |
+| `npm run validate` | checks the built pages with html-validate |
+| `npm run check` | typecheck, boundaries, tests, build (which checks internal links), validate |
 | `npm run deploy` | build, then `wrangler deploy` |
 
 ## Editing content
 
 Edit `src/packages/projects/lib/data.ts`. The build fails on unsound data: duplicate slugs, empty copy, links that are not `https` URLs, a shipped project with nowhere to link.
+
+Add `email` to the profile and the site shows a mailto link in the nav and the footer, and puts the address in the structured data. Leave it out and no contact link appears.
 
 The preview card draws the project name and tagline with a bitmap font that covers `A–Z`, a comma, a colon, a hyphen, a period and a space. Anything else fails the build rather than drawing a blank.
 
