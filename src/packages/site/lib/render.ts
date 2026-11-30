@@ -8,6 +8,7 @@ import { PROJECTS, PROFILE, type Project } from "../../projects/index.ts";
 import { SITE_URL } from "../config.ts";
 import { JSON_LD } from "./jsonld.ts";
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, ogCard, type OgCard } from "./og.ts";
+import { ABOUT_DESCRIPTION, ABOUT_LEAD, CONTACT_INTRO, LEDE, PANEL } from "./profile.ts";
 
 const STATUS_LABEL: Record<Project["status"], string> = {
   shipped: "shipped",
@@ -78,7 +79,8 @@ ${path && image ? seoHead(title, description, path, image) : ""}
     <a class="home" href="/">Nathan Nazareth</a>
     <div class="links">
       <a href="/#projects">Projects</a>
-      <a href="/#about">About</a>
+      <a href="/about">About</a>
+      <a href="/about#contact">Contact</a>
       <a href="${PROFILE.github}">GitHub</a>${PROFILE.email ? `
       <a href="mailto:${escape(PROFILE.email)}">Email</a>` : ""}
     </div>
@@ -92,6 +94,7 @@ ${body}
   <div class="row">
     <span>${escape(PROFILE.name)} — ${escape(PROFILE.handle)}</span>${PROFILE.email ? `
     <span><a href="mailto:${escape(PROFILE.email)}">${escape(PROFILE.email)}</a></span>` : ""}
+    <span><a href="/about">About</a></span>
     <span>Built with TypeScript, deployed on Cloudflare</span>
   </div>
 </div>
@@ -136,7 +139,7 @@ ${linkRow(p)}
   const body = `<div class="wrap">
 <header class="masthead">
 <h1>Games, tools and the plumbing in between.</h1>
-<p class="lede">${escape(PROFILE.intro)}</p>
+<p class="lede">${escape(LEDE)}</p>
 </header>
 
 <section id="projects">
@@ -149,8 +152,10 @@ ${items}
 <section id="about">
 <h2>About</h2>
 <div class="prose about-panel">
+<p>${escape(PANEL)}</p>
 <p>${escape(PROFILE.note)}</p>
 <p>Source for the open ones lives on <a href="${PROFILE.github}" rel="noopener">GitHub</a>.</p>
+<p class="panel-links"><a href="/about">More about me</a><a href="/about#contact">Send me a message</a></p>
 </div>
 </section>
 </div>`;
@@ -219,6 +224,91 @@ ${moreNav}
   });
 };
 
+export const renderAbout = (): string => {
+  const body = `<div class="wrap">
+<header class="masthead">
+<h1>About</h1>
+<p class="lede">${escape(ABOUT_LEAD)}</p>
+</header>
+
+<section>
+<h2>What I am working on</h2>
+<div class="prose">
+<p>${escape(PROFILE.about.now)}</p>
+<p>${escape(PROFILE.note)}</p>
+</div>
+</section>
+
+<section>
+<h2>How I work</h2>
+<div class="prose">
+<p>${escape(PROFILE.about.howIWork)}</p>
+</div>
+</section>
+
+<section>
+<h2>What I am looking for</h2>
+<div class="prose">
+<p>${escape(PROFILE.about.lookingFor)}</p>
+</div>
+</section>
+
+<section id="contact">
+<h2>Contact</h2>
+<div class="prose">
+<p>${escape(CONTACT_INTRO)}</p>
+</div>
+<form class="contact" action="${escape(PROFILE.about.contact.endpoint)}" method="POST">
+<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="trap">
+<input type="hidden" name="_subject" value="Portfolio message">
+<input type="hidden" name="_next" value="${SITE_URL}/thanks">
+<div class="field">
+<label for="contact-name">Name</label>
+<input id="contact-name" name="name" type="text" autocomplete="name" required>
+</div>
+<div class="field">
+<label for="contact-email">Email</label>
+<input id="contact-email" name="email" type="email" autocomplete="email" required>
+</div>
+<div class="field">
+<label for="contact-topic">Topic</label>
+<input id="contact-topic" name="topic" type="text" placeholder="What is this about?">
+</div>
+<div class="field">
+<label for="contact-message">Message</label>
+<textarea id="contact-message" name="message" rows="7" required></textarea>
+</div>
+<button type="submit">Send message</button>
+</form>
+<p class="form-note">${escape(PROFILE.about.contact.note)}</p>
+</section>
+</div>`;
+  return layout({
+    title: `About ${PROFILE.name}`,
+    description: ABOUT_DESCRIPTION,
+    body,
+    path: "/about",
+    image: ogCard(""),
+  });
+};
+
+export const renderThanks = (): string => {
+  const body = `<div class="wrap">
+<header class="masthead">
+<h1>Sent.</h1>
+<p class="lede">I read everything myself and I answer it. Back to the work.</p>
+</header>
+
+<p class="panel-links"><a href="/">Back to the projects</a><a href="/about">About</a></p>
+</div>`;
+  return layout({
+    title: `Sent — ${PROFILE.name}`,
+    description: "Your message is on its way to the author.",
+    body,
+    robots: "noindex",
+  });
+};
+
 export const renderNotFound = (): string => {
   const links = PROJECTS.map(
     (p) => `<li><a href="/projects/${p.slug}">${escape(p.name)}</a></li>`,
@@ -226,7 +316,7 @@ export const renderNotFound = (): string => {
   const body = `<div class="wrap">
 <header class="masthead">
 <h1>Nothing here.</h1>
-<p class="lede">That page does not exist. The ones that do are in the <a href="/#projects">project list</a>, or start from one of these.</p>
+<p class="lede">That page does not exist. The ones that do are in the <a href="/#projects">project list</a>, the <a href="/about">about page</a>, or start from one of these.</p>
 </header>
 
 <section>
@@ -255,7 +345,7 @@ Sitemap: ${SITE_URL}/sitemap.xml
 
 export const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${["/", ...PROJECTS.map((p) => `/projects/${p.slug}`)]
+${["/", "/about", ...PROJECTS.map((p) => `/projects/${p.slug}`)]
   .map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`)
   .join("\n")}
 </urlset>

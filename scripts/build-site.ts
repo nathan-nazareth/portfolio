@@ -16,9 +16,11 @@ import {
   ROBOTS,
   SITEMAP,
   STYLES,
+  renderAbout,
   renderIndex,
   renderNotFound,
   renderProject,
+  renderThanks,
 } from "../src/packages/site/index.ts";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -82,6 +84,8 @@ const checkInternalLinks = async (): Promise<void> => {
 await rm(OUT, { recursive: true, force: true });
 
 await write("index.html", renderIndex());
+await write("about.html", renderAbout());
+await write("thanks.html", renderThanks());
 await write("styles.css", STYLES);
 await write("favicon.svg", FAVICON);
 await write("robots.txt", ROBOTS);

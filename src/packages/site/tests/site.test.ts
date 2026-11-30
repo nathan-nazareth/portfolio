@@ -9,6 +9,7 @@ import {
   FAVICON,
   FONT_FILES,
   HEADERS,
+  JSON_LD,
   OG_CARDS,
   OG_IMAGE,
   OG_IMAGE_HEIGHT,
@@ -17,9 +18,11 @@ import {
   SITEMAP,
   SITE_URL,
   STYLES,
+  renderAbout,
   renderIndex,
   renderNotFound,
   renderProject,
+  renderThanks,
 } from "../index.ts";
 import { PROFILE, PROJECTS, type Project } from "../../projects/index.ts";
 
@@ -367,5 +370,61 @@ describe("project preview cards", () => {
 
   it("points the index page at the site card", () => {
     expect(renderIndex()).toContain(`<meta property="og:image" content="${SITE_URL}/og.png">`);
+  });
+});
+
+describe("the about page", () => {
+  it("states the age on the first screen of the index", () => {
+    expect(renderIndex()).toContain(`<p class="lede">I am ${PROFILE.about.age}.`);
+  });
+
+  it("tells the reader who the author is and what they are after", () => {
+    const html = renderAbout();
+    expect(html).toContain("<h1>About</h1>");
+    expect(html).toContain(`I am ${PROFILE.about.age}, I live in ${PROFILE.about.place}`);
+    expect(html).toContain("TypeScript everywhere, Cloudflare for anything that has to run");
+    expect(html).toContain("working on real code with someone who ships");
+    expect(html).toContain("I am working on a Star Wars game for the browser");
+  });
+
+  it("posts the form to the Formspree endpoint and hides the bot trap", () => {
+    const html = renderAbout();
+    expect(html).toContain(
+      `<form class="contact" action="${PROFILE.about.contact.endpoint}" method="POST">`,
+    );
+    expect(html).toContain('name="_gotcha"');
+    expect(html).toContain(`name="_next" value="${SITE_URL}/thanks"`);
+  });
+
+  it("keeps the author's address off the page", () => {
+    const html = renderAbout();
+    expect(html).not.toContain("mailto:");
+    expect(html).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
+  });
+
+  it("is one click from the index, the nav and the 404", () => {
+    expect(renderIndex()).toContain('<a href="/about">More about me</a>');
+    expect(renderIndex()).toContain('<a href="/about#contact">Send me a message</a>');
+    expect(renderIndex()).toContain('<a href="/about">About</a>');
+    expect(renderNotFound()).toContain('<a href="/about">about page</a>');
+  });
+
+  it("answers a sent message with a page of its own", () => {
+    const html = renderThanks();
+    expect(html).toContain("<h1>Sent.</h1>");
+    expect(html).toContain('<meta name="robots" content="noindex">');
+  });
+
+  it("lets the form post to Formspree and nowhere else", () => {
+    expect(CONTENT_SECURITY_POLICY).toContain("form-action 'self' https://formspree.io");
+  });
+
+  it("lists the about page in the sitemap and leaves the thank-you page out", () => {
+    expect(SITEMAP).toContain(`${SITE_URL}/about`);
+    expect(SITEMAP).not.toContain("/thanks");
+  });
+
+  it("tells a search engine who the author is", () => {
+    expect(JSON_LD).toContain(`I am ${PROFILE.about.age}`);
   });
 });

@@ -6,6 +6,7 @@
  */
 import { createHash } from "node:crypto";
 import { JSON_LD } from "./jsonld.ts";
+import { LEDE } from "./profile.ts";
 
 const hashOf = (source: string): string =>
   `'sha256-${createHash("sha256").update(source, "utf8").digest("base64")}'`;
@@ -18,7 +19,7 @@ export const CONTENT_SECURITY_POLICY = [
   "img-src 'self'",
   "frame-ancestors 'none'",
   "base-uri 'none'",
-  "form-action 'none'",
+  "form-action 'self' https://formspree.io",
 ].join("; ");
 
 /** The `_headers` file Cloudflare Workers assets reads at deploy time. */

@@ -7,6 +7,7 @@
  */
 import { PROJECTS, PROFILE } from "../../projects/index.ts";
 import { SITE_URL } from "../config.ts";
+import { LEDE } from "./profile.ts";
 
 const PERSON_ID = `${SITE_URL}/#person`;
 
@@ -21,7 +22,7 @@ export const JSON_LD = JSON.stringify({
       url: SITE_URL,
       sameAs: [PROFILE.github],
       ...(PROFILE.email ? { email: PROFILE.email } : {}),
-      description: PROFILE.intro,
+      description: LEDE,
     },
     {
       "@type": "WebSite",

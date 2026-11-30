@@ -5,7 +5,7 @@
  * projects sharing a slug, a link that is not a URL, a live project with
  * nowhere to go — are caught before the pages are written.
  */
-import type { Profile, Project } from "./data.ts";
+import type { About, Profile, Project } from "./data.ts";
 import { SHOT_ROUTES } from "./shots.ts";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -61,6 +61,40 @@ export const validateProjects = (projects: readonly Project[]): string[] => {
   return problems;
 };
 
+/** A Formspree form endpoint, the only place the contact form posts to. */
+const isFormspreeEndpoint = (value: string): boolean => {
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" &&
+      url.hostname === "formspree.io" &&
+      /^\/f\/[A-Za-z0-9]+$/.test(url.pathname)
+    );
+  } catch {
+    return false;
+  }
+};
+
+/** The problems with the about copy, empty when it is sound. */
+const validateAbout = (about: About): string[] => {
+  const problems: string[] = [];
+  if (!Number.isInteger(about.age) || about.age <= 0 || about.age > 120) {
+    problems.push("profile: age is not an age");
+  }
+  if (about.place.trim() === "") problems.push("profile: about has no place");
+  if (about.schooling.trim() === "") problems.push("profile: about has no schooling");
+  if (about.now.trim() === "") problems.push("profile: about has no now");
+  if (about.ask.trim() === "") problems.push("profile: about has no ask");
+  if (about.howIWork.trim() === "") problems.push("profile: about has no how it works");
+  if (about.lookingFor.trim() === "") problems.push("profile: about has no looking for");
+  if (!isFormspreeEndpoint(about.contact.endpoint)) {
+    problems.push(`profile: contact endpoint "${about.contact.endpoint}" is not a Formspree form`);
+  }
+  if (about.contact.intro.trim() === "") problems.push("profile: contact has no intro");
+  if (about.contact.note.trim() === "") problems.push("profile: contact has no note");
+  return problems;
+};
+
 /** The problems with the profile, empty when it is sound. */
 export const validateProfile = (profile: Profile): string[] => {
   const problems: string[] = [];
@@ -70,5 +104,6 @@ export const validateProfile = (profile: Profile): string[] => {
   if (profile.email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) {
     problems.push(`profile: email "${profile.email}" is not an address`);
   }
+  problems.push(...validateAbout(profile.about));
   return problems;
 };

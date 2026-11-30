@@ -3,7 +3,16 @@
  *
  * Everything outside the package imports from here only.
  */
-export { FAVICON, ROBOTS, SITEMAP, renderIndex, renderNotFound, renderProject } from "./lib/render.ts";
+export {
+  FAVICON,
+  ROBOTS,
+  SITEMAP,
+  renderAbout,
+  renderIndex,
+  renderNotFound,
+  renderProject,
+  renderThanks,
+} from "./lib/render.ts";
 export { CONTENT_SECURITY_POLICY, HEADERS } from "./lib/headers.ts";
 export { FONT_FILES } from "./lib/fonts.ts";
 export type { FontFile } from "./lib/fonts.ts";

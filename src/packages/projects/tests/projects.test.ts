@@ -43,7 +43,6 @@ describe("project data", () => {
     ]);
     expect(problems[0]).toContain('shot "shots/nowhere.png" is not a file the package ships');
   });
-
   it("catches a screenshot with no alt text", () => {
     const problems = validateProjects([
       project({ shot: { route: "shots/super-kart.webp", alt: "  ", width: 10, height: 10 } }),
@@ -83,5 +82,30 @@ describe("project data", () => {
   it("accepts a published email address and rejects a broken one", () => {
     expect(validateProfile({ ...PROFILE, email: "nathan@example.com" })).toEqual([]);
     expect(validateProfile({ ...PROFILE, email: "not-an-address" })).toHaveLength(1);
+  });
+
+  it("accepts the about copy the site publishes", () => {
+    expect(validateProfile(PROFILE)).toEqual([]);
+  });
+
+  it("catches a contact form that does not post to Formspree", () => {
+    const problems = validateProfile({
+      ...PROFILE,
+      about: { ...PROFILE.about, contact: { ...PROFILE.about.contact, endpoint: "https://example.com/f/x" } },
+    });
+    expect(problems[0]).toContain("is not a Formspree form");
+  });
+
+  it("catches an age that is not an age", () => {
+    const problems = validateProfile({ ...PROFILE, about: { ...PROFILE.about, age: 0 } });
+    expect(problems[0]).toContain("age is not an age");
+  });
+
+  it("catches about copy that was left empty", () => {
+    const problems = validateProfile({
+      ...PROFILE,
+      about: { ...PROFILE.about, now: " ", howIWork: "", lookingFor: "" },
+    });
+    expect(problems).toHaveLength(3);
   });
 });

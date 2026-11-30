@@ -10,6 +10,33 @@ export type ProjectLink = {
   href: string;
 };
 
+/** Everything the about page says about the author, beyond the projects. */
+export type About = {
+  /** The author's age in years. Update it on the birthday. */
+  age: number;
+  /** Where the author lives. */
+  place: string;
+  /** How the author is schooled. */
+  schooling: string;
+  /** What is being built right now. */
+  now: string;
+  /** The one-line ask that sits in the lede on the index. */
+  ask: string;
+  /** How the author works. */
+  howIWork: string;
+  /** What the author is looking for. */
+  lookingFor: string;
+  /** The contact form. */
+  contact: {
+    /** The Formspree endpoint the form posts to. */
+    endpoint: string;
+    /** The line above the form. */
+    intro: string;
+    /** The line under the form. */
+    note: string;
+  };
+};
+
 export type Profile = {
   name: string;
   handle: string;
@@ -19,6 +46,7 @@ export type Profile = {
   tagline: string;
   intro: string;
   note: string;
+  about: About;
 };
 
 export type ProjectShot = {
@@ -172,4 +200,21 @@ export const PROFILE: Profile = {
   intro:
     "I build things that run in a browser: game engines with a spine of canon behind them, small business tools that have to be right rather than impressive, and the deploys and data layers that keep them honest.",
   note: "These six are the ones worth showing. Everything else is either private, or not finished enough to put a name on.",
+  about: {
+    age: 14,
+    place: "Goa",
+    schooling: "homeschooled",
+    now: "I am working on a Star Wars game for the browser, and on keeping these six projects alive.",
+    ask: "I am looking for an internship or an apprenticeship.",
+    howIWork:
+      "TypeScript everywhere, Cloudflare for anything that has to run, and a package's public surface is its entry points and nothing else. I also write down why each decision went the way it did, so the reason survives the change.",
+    lookingFor:
+      "An internship or an apprenticeship, working on real code with someone who ships. I am not sure yet which shape it should take, which is why I am asking. I can work remotely, I can give ten hours a week, and I can start today.",
+    contact: {
+      endpoint: "https://formspree.io/f/xvkajowj",
+      intro:
+        "If you have an internship, an apprenticeship, a project that needs building, or a bug in one of these, this goes to my inbox.",
+      note: "Just email. No newsletter, no list.",
+    },
+  },
 };

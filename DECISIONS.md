@@ -221,3 +221,16 @@ Verified 2026-11-24 against `origin/main` (not just the working tree):
 | The deploy | The deploy came from a clean worktree at the pushed commit, not from the working tree, because another session was editing the same checkout at the time. |
 | The proof | The deployed favicon and og.png match the build of commit `4d2810a` byte for byte, the live chips measure 24 px with the text 4 px above and 4 px below, and the CI check on the commit passed. |
 | Left alone | iOS and Android home screens still show a page screenshot, because there is no PNG apple-touch-icon. The SVG icon is what every browser tab uses. |
+
+## Portfolio site — the about page 2026-11-30
+
+| Question | Decision |
+| --- | --- |
+| What the site says about the author | An `/about` page with four parts: who he is, what he is working on, how he works, and what he is looking for. The index keeps a short panel and points at the page, and the nav, the panel and the footer all point at it. |
+| The age | Stated plainly and early, as decided on 2026-11-24 and never shipped until now. It is one number in the profile, and every sentence that mentions it is composed from that number, so the lede, the index panel, the about page and the structured data cannot drift apart. |
+| The ask | An internship or an apprenticeship, working on real code, remote, ten hours a week, starting today. The lede says it in one line, and the about page says what it offers and that the shape is not settled yet. |
+| Contact | A plain HTML form that posts to Formspree. No address is published, no JavaScript is added, and a honeypot field catches the bots. The sender lands on `/thanks`, a page of its own that stays out of the index. |
+| The policy | `form-action` allows `self` and `formspree.io` and nothing else. It was `none` before, which would have blocked the form dead. |
+| The proof | Headless Chrome over CDP against the built pages: no horizontal overflow at 320 px, the lowest contrast on the new page 5.91:1, no visible target under 48 px, and the form present in both schemes. |
+| The GitHub profile | Bio, location and website set, and the profile README rewritten with the live addresses, the two private repositories pointed at their pages instead of their repositories, and Super Kart added. The pinned repositories could not be set through the API, which answers 404 for this account, so they are set in the browser. |
+| Left alone | The age goes stale, so it is one number to update on the birthday rather than a build step that prints it. The site still says nothing about Lord of the Rinse's host, because that project has no Cloudflare deployment and the Vercel one is the only copy that answers. |

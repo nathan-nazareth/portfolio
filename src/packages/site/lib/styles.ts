@@ -211,6 +211,60 @@ ol.projects > li:first-child { border-top: 0; padding-top: 0.4rem; }
 .about-panel p:last-child { margin-bottom: 0; }
 .about-panel a { color: var(--accent-deep); }
 
+.panel-links { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+.panel-links a { font-weight: 600; }
+
+.contact {
+  display: grid;
+  gap: 1rem;
+  max-width: 34rem;
+  margin: 1.6rem 0 0;
+}
+.contact .field { display: grid; gap: 0.35rem; }
+.contact label {
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.contact input, .contact textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  width: 100%;
+}
+.contact textarea { resize: vertical; min-height: 8rem; }
+.contact input:focus-visible, .contact textarea:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 2px;
+  border-color: var(--accent-deep);
+}
+.contact button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--accent-deep);
+  border: 0;
+  border-radius: 8px;
+  padding: 0.75rem 1.2rem;
+  justify-self: start;
+  cursor: pointer;
+}
+.contact button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.contact .trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+}
+.form-note { font-size: 0.88rem; color: var(--muted); margin-top: 0.9rem; }
+
 footer {
   padding: 2.4rem 0 3.4rem;
   border-top: 1px solid var(--divider);
@@ -257,6 +311,7 @@ footer .row { display: flex; justify-content: space-between; gap: 1rem; flex-wra
   }
   .wrap { max-width: none; padding: 0; }
   nav.top, .skip { display: none; }
+  form.contact { display: none; }
   body { font-size: 11pt; }
   a { color: #000; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; word-break: break-all; }
