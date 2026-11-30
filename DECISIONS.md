@@ -183,6 +183,8 @@ Verified 2026-11-24 against `origin/main` (not just the working tree):
 | Where the screenshot lives | The projects package owns its assets and exports the bytes, the way the site package owns its fonts. `validate()` refuses a screenshot the package does not ship, so a card cannot point at a file that is not there. |
 | Image format | The source PNG was 44 KB. The WebP is 16 KB, and the page lost 28 KB. |
 | The 404 | It lists the projects that exist and carries `noindex`, so a wrong address sends the visitor somewhere and stays out of the index. |
+| The largest paint | The screenshot is the largest paint on a project page, so the head asks for it before the body reaches it. The image is still fetched once. |
 | Measured, not assumed | Headless Chrome over CDP, light and dark, 1280 px and 320 px, 32 page combinations: CLS 0, no contrast failure, no target under 24 px, no horizontal overflow at 320 px. |
 | Left alone | The asset URLs stay unversioned, so the cache headers stay as they are. Immutable caching needs versioned file names, and without them a changed font would sit stale for a year; the ETag revalidation Cloudflare already does costs one round trip a week. |
+| Verified on the live host | 32 combinations over the deployed site, eight pages at 1280 px and 320 px in light and dark: no contrast failure, no target under 24 px, no horizontal overflow at 320 px, CLS 0. A wrong address answers 404 with `noindex`. |
 | Still open | The contact address is still unpublished, so the site still has no mail link. |
