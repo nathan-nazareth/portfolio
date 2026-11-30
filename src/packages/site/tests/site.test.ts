@@ -236,10 +236,10 @@ describe("og image", () => {
 });
 
 describe("badges", () => {
-  it("draws the badges as rectangles, not pills", () => {
-    expect(STYLES).not.toContain("border-radius: 999px");
-    expect(STYLES).toMatch(/\.status \{[^}]*border-radius: 3px;/);
-    expect(STYLES).toMatch(/\.stack-list li \{[^}]*border-radius: 3px;/);
+  it("draws the badges as pills with centred text", () => {
+    expect(STYLES).toMatch(/\.status,\s*\.stack-list li \{[^}]*border-radius: 9999px;/);
+    expect(STYLES).toMatch(/\.status,\s*\.stack-list li \{[^}]*align-items: center;/);
+    expect(STYLES).toMatch(/\.status,\s*\.stack-list li \{[^}]*line-height: 1;/);
   });
 
   it("keeps the project card rules off the badges inside the card", () => {

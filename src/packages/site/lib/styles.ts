@@ -124,18 +124,24 @@ ol.projects > li:first-child { border-top: 0; padding-top: 0.4rem; }
 .project-title h1 { font-size: clamp(2.2rem, 5vw, 2.9rem); margin: 0; }
 .project-title .year { font-size: 0.9rem; color: var(--muted); }
 
-.status {
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 0.68rem;
+.status,
+.stack-list li {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   white-space: nowrap;
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+}
+.status {
   color: var(--accent-deep);
   background: var(--tint);
-  border: 1px solid color-mix(in srgb, var(--accent-deep) 22%, transparent);
-  padding: 0.22rem 0.55rem;
-  border-radius: 3px;
+  border-color: color-mix(in srgb, var(--accent-deep) 22%, transparent);
 }
 .status.development {
   color: var(--amber-ink);
@@ -154,18 +160,11 @@ ol.projects > li:first-child { border-top: 0; padding-top: 0.4rem; }
 
 .tagline { color: var(--muted); margin: 0 0 0.9rem; max-width: 56ch; }
 
-.stack-list { display: flex; flex-wrap: wrap; gap: 0.45rem; list-style: none; padding: 0; margin: 0 0 0.9rem; }
+.stack-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 0.9rem; }
 .stack-list li {
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--muted);
+  color: var(--ink);
   background: var(--tint);
-  border: 1px solid color-mix(in srgb, var(--muted) 20%, transparent);
-  padding: 0.22rem 0.55rem;
-  border-radius: 3px;
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
 .links { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: 0.92rem; }
