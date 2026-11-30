@@ -7,7 +7,7 @@
 import { existsSync, statSync } from "node:fs";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
-import { PROJECTS } from "../src/packages/projects/index.ts";
+import { PROJECTS, SHOT_FILES } from "../src/packages/projects/index.ts";
 import {
   FAVICON,
   FONT_FILES,
@@ -99,6 +99,10 @@ for (const font of FONT_FILES) {
 
 for (const card of OG_CARDS) {
   await write(card.route, card.bytes);
+}
+
+for (const shot of SHOT_FILES) {
+  await write(shot.route, shot.bytes);
 }
 
 await checkInternalLinks();

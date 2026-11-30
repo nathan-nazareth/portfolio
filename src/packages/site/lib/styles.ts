@@ -135,6 +135,15 @@ ol.projects li:first-child { border-top: 0; padding-top: 0.4rem; }
 }
 .status.development { color: var(--amber-ink); background: var(--amber-bg); }
 
+.shot { margin: 0 0 2.6rem; }
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--divider);
+  border-radius: 14px;
+}
+
 .tagline { color: var(--muted); margin: 0 0 0.9rem; max-width: 56ch; }
 
 .stack-list { display: flex; flex-wrap: wrap; gap: 0.45rem; list-style: none; padding: 0; margin: 0 0 0.9rem; }
@@ -147,6 +156,10 @@ ol.projects li:first-child { border-top: 0; padding-top: 0.4rem; }
 }
 
 .links { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: 0.92rem; }
+
+.notfound-links { list-style: none; padding: 0; margin: 0; }
+.notfound-links li { margin: 0 0 0.3rem; }
+.notfound-links a { display: inline-block; padding: 0.35rem 0; }
 
 .skip {
   position: absolute;

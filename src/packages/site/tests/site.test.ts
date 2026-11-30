@@ -62,11 +62,36 @@ describe("rendering", () => {
     expect(html).toContain("&lt;script&gt;");
   });
 
-  it("gives the 404 page no canonical URL or search-engine tags", () => {
+  it("renders a project's screenshot with the size and alt text it declares", () => {
+    const withShot = PROJECTS.find((p) => p.shot !== undefined);
+    expect(withShot).toBeDefined();
+    const shot = withShot!.shot!;
+    const html = renderProject(withShot!);
+    expect(html).toContain(`src="/${shot.route}"`);
+    expect(html).toContain(`alt="${shot.alt}"`);
+    expect(html).toContain(`width="${shot.width}"`);
+    expect(html).toContain(`height="${shot.height}"`);
+  });
+
+  it("leaves a project without a screenshot alone", () => {
+    const withoutShot = PROJECTS.find((p) => p.shot === undefined);
+    expect(withoutShot).toBeDefined();
+    expect(renderProject(withoutShot!)).not.toContain("<figure");
+  });
+
+  it("gives the 404 page no canonical URL or share tags", () => {
     const html = renderNotFound();
     expect(html).not.toContain('rel="canonical"');
     expect(html).not.toContain("og:url");
     expect(html).toContain("Nothing here.");
+  });
+
+  it("keeps the 404 out of the index and lists the pages that exist", () => {
+    const html = renderNotFound();
+    expect(html).toContain('<meta name="robots" content="noindex">');
+    for (const project of PROJECTS) {
+      expect(html).toContain(`<a href="/projects/${project.slug}">${project.name}</a>`);
+    }
   });
 
   it("emits the JSON-LD identity on the index page", () => {

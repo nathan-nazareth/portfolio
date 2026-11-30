@@ -47,16 +47,19 @@ type Page = {
   path?: string;
   /** The preview card the page shows when it is shared. */
   image?: OgCard;
+  /** Set on pages that should stay out of the index. */
+  robots?: string;
 };
 
-const layout = ({ title, description, body, path, image }: Page): string => `<!DOCTYPE html>
+const layout = ({ title, description, body, path, image, robots }: Page): string => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>${escape(title)}</title>
-<meta name="description" content="${escape(description)}">
+<meta name="description" content="${escape(description)}">${robots ? `
+<meta name="robots" content="${escape(robots)}">` : ""}
 <meta property="og:title" content="${escape(title)}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="website">
@@ -184,6 +187,9 @@ ${statusPill(project.status)}
 <p class="lede">${escape(project.tagline)}</p>
 ${linkRow(project)}
 </header>
+${project.shot === undefined ? "" : `<figure class="shot">
+<img src="/${escape(project.shot.route)}" alt="${escape(project.shot.alt)}" width="${project.shot.width}" height="${project.shot.height}" decoding="async" fetchpriority="high">
+</figure>`}
 
 <section>
 <h2>What it is</h2>
@@ -210,13 +216,28 @@ ${moreNav}
 };
 
 export const renderNotFound = (): string => {
+  const links = PROJECTS.map(
+    (p) => `<li><a href="/projects/${p.slug}">${escape(p.name)}</a></li>`,
+  ).join("\n");
   const body = `<div class="wrap">
 <header class="masthead">
 <h1>Nothing here.</h1>
-<p class="lede">That page does not exist — the ones that do are in the <a href="/#projects">project list</a>.</p>
+<p class="lede">That page does not exist. The ones that do are in the <a href="/#projects">project list</a>, or start from one of these.</p>
 </header>
+
+<section>
+<h2>Start from one of these</h2>
+<ul class="notfound-links">
+${links}
+</ul>
+</section>
 </div>`;
-  return layout({ title: `Not found — ${PROFILE.name}`, description: "That page does not exist.", body });
+  return layout({
+    title: `Not found — ${PROFILE.name}`,
+    description: "That page does not exist.",
+    body,
+    robots: "noindex",
+  });
 };
 
 export const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0b7d5e"/><path d="M8 23 L16 7 L24 23" fill="none" stroke="#f9faf7" stroke-width="2.4" stroke-linejoin="round"/><path d="M11.5 18.5 H20.5" stroke="#f9faf7" stroke-width="2.4"/></svg>
