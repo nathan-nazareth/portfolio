@@ -58,6 +58,14 @@ describe("rendering", () => {
     expect(last).not.toContain("&rarr;");
   });
 
+  it("renders a project that is not in the list without any neighbours", () => {
+    const unlisted: Project = { ...PROJECTS[0]!, slug: "unlisted" };
+    const html = renderProject(unlisted);
+    expect(html).toContain("/projects/unlisted");
+    expect(html).not.toContain("&larr;");
+    expect(html).not.toContain("&rarr;");
+  });
+
   it("escapes hostile project data instead of rendering it", () => {
     const hostile: Project = { ...PROJECTS[0]!, name: "<script>alert(1)</script>" };
     const html = renderProject(hostile);

@@ -14,6 +14,7 @@
     "check": "npm run typecheck && npm run lint:boundaries && npm run test && npm run build && npm run validate"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
     "dependency-cruiser": "^18.9.0",
     "html-validate": "^11.24.0",
     "typescript": "^5.9.3",

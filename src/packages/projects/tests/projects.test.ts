@@ -50,6 +50,25 @@ describe("project data", () => {
     expect(problems[0]).toContain("shot has no alt text");
   });
 
+  it("catches a screenshot with no size", () => {
+    const problems = validateProjects([
+      project({ shot: { route: "shots/super-kart.webp", alt: "A thing", width: 0, height: 10 } }),
+    ]);
+    expect(problems[0]).toContain("shot has no size");
+  });
+
+  it("catches a source that is not an https URL", () => {
+    const problems = validateProjects([project({ source: "http://example.com/repo" })]);
+    expect(problems[0]).toContain('source "http://example.com/repo" is not an https URL');
+  });
+
+  it("catches a link that is not a URL at all", () => {
+    const problems = validateProjects([
+      project({ links: [{ label: "Live site", href: "not a url" }] }),
+    ]);
+    expect(problems[0]).toContain("is not an https URL");
+  });
+
   it("leaves a live project without a link alone", () => {
     expect(validateProjects([project({ status: "live" })])).toEqual([]);
   });
@@ -92,6 +111,14 @@ describe("project data", () => {
     const problems = validateProfile({
       ...PROFILE,
       about: { ...PROFILE.about, contact: { ...PROFILE.about.contact, endpoint: "https://example.com/f/x" } },
+    });
+    expect(problems[0]).toContain("is not a Formspree form");
+  });
+
+  it("catches a contact endpoint that is not a URL at all", () => {
+    const problems = validateProfile({
+      ...PROFILE,
+      about: { ...PROFILE.about, contact: { ...PROFILE.about.contact, endpoint: "formspree" } },
     });
     expect(problems[0]).toContain("is not a Formspree form");
   });
