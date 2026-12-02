@@ -427,6 +427,12 @@ describe("the about page", () => {
     expect(renderIndex()).toContain(`<p class="lede">I am ${PROFILE.about.age}.`);
   });
 
+  it("counts the projects in the description instead of hardcoding a number", () => {
+    const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+    const expected = words[PROJECTS.length] ?? String(PROJECTS.length);
+    expect(renderAbout()).toContain(`${expected} things that run in a browser`);
+  });
+
   it("tells the reader who the author is and what they are after", () => {
     const html = renderAbout();
     expect(html).toContain("<h1>About</h1>");

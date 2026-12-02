@@ -4,9 +4,13 @@
  * One place, so the age lives in the data and every sentence that mentions
  * it cannot drift away from it.
  */
-import { PROFILE } from "../../projects/index.ts";
+import { PROJECTS, PROFILE } from "../../projects/index.ts";
 
 const { age, place, schooling } = PROFILE.about;
+
+/** Spells a small count for the prose; larger counts fall back to digits. */
+const countWord = (n: number): string =>
+  (["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"] as const)[n] ?? String(n);
 
 /** The lede on the index page, under the site title. */
 export const LEDE = `I am ${age}. I live in ${place}, and ${PROFILE.intro} ${PROFILE.about.ask}`;
@@ -21,4 +25,4 @@ export const ABOUT_LEAD = `I am ${age}, I live in ${place}, and I am ${schooling
 export const CONTACT_INTRO = `I am ${age}, so I read every message myself and I answer all of them. ${PROFILE.about.contact.intro}`;
 
 /** The description the about page carries in its metadata. */
-export const ABOUT_DESCRIPTION = `${PROFILE.name} is ${age}, in ${place}, and looking for an internship or an apprenticeship. Six things that run in a browser, and how they were built.`;
+export const ABOUT_DESCRIPTION = `${PROFILE.name} is ${age}, in ${place}, and looking for an internship or an apprenticeship. ${countWord(PROJECTS.length)} things that run in a browser, and how they were built.`;
