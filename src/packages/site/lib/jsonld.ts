@@ -11,7 +11,9 @@ import { LEDE } from "./profile.ts";
 
 const PERSON_ID = `${SITE_URL}/#person`;
 
-// JSON-LD carries only static config, so a closing `</script>` can never occur in it.
+// Data flows in from data.ts, so `<` is escaped to `\u003c`: a future copy edit
+// containing `</script>` cannot break out of the inline block, and the bytes the
+// security headers hash stay identical to the bytes the renderer embeds.
 export const JSON_LD = JSON.stringify({
   "@context": "https://schema.org",
   "@graph": [
@@ -48,4 +50,4 @@ export const JSON_LD = JSON.stringify({
       })),
     },
   ],
-});
+}).replace(/</g, "\\u003c");

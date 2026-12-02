@@ -297,6 +297,11 @@ describe("security headers", () => {
     expect(CONTENT_SECURITY_POLICY).not.toContain("unsafe-inline");
   });
 
+  it("carries no raw `<` in the JSON-LD, so a copy edit cannot break the script out", () => {
+    expect(JSON_LD).not.toContain("<");
+    expect(() => JSON.parse(JSON_LD)).not.toThrow();
+  });
+
   it("keeps every allowed source on the site's own origin", () => {
     expect(CONTENT_SECURITY_POLICY).not.toContain("fonts.googleapis.com");
     expect(CONTENT_SECURITY_POLICY).not.toContain("fonts.gstatic.com");
