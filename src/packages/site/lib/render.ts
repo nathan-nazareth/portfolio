@@ -28,6 +28,7 @@ const escape = (value: string): string =>
 // Canonical URL, Open Graph extras and JSON-LD only on real pages, never on the 404.
 const seoHead = (title: string, description: string, path: string, image: OgCard): string => `
 <meta property="og:url" content="${SITE_URL}${path}">
+<meta property="og:site_name" content="${escape(PROFILE.name)}">
 <link rel="canonical" href="${SITE_URL}${path}">
 <meta property="og:image" content="${SITE_URL}/${image.route}">
 <meta property="og:image:width" content="${OG_IMAGE_WIDTH}">
