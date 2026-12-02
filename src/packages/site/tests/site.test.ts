@@ -139,7 +139,13 @@ describe("rendering", () => {
   });
 
   it("balances the tags in every page", () => {
-    const pages = [renderIndex(), renderProject(PROJECTS[0]!), renderNotFound()];
+    const pages = [
+      renderIndex(),
+      renderAbout(),
+      renderThanks(),
+      renderProject(PROJECTS[0]!),
+      renderNotFound(),
+    ];
     const tags = [
       "html",
       "head",
@@ -148,6 +154,10 @@ describe("rendering", () => {
       "nav",
       "header",
       "footer",
+      "form",
+      "label",
+      "textarea",
+      "button",
       "section",
       "div",
       "ul",
