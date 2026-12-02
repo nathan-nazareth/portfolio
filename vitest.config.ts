@@ -1,7 +1,10 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  coverage: {
-    include: ["src/**/*.ts"],
+  test: {
+    coverage: {
+      include: ["src/**/*.ts"],
+    },
   },
 });
