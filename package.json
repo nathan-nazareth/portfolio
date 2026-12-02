@@ -2,6 +2,9 @@
   "name": "portfolio",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "build": "node scripts/build-site.ts",
     "dev": "wrangler dev",
