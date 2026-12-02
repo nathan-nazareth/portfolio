@@ -59,6 +59,16 @@ const resolve = (path: string): string | undefined => {
 /** Fails the build when a page links to something the site does not serve. */
 const checkInternalLinks = async (): Promise<void> => {
   const problems: string[] = [];
+  const served = new Map<string, string>();
+
+  const htmlAt = async (target: string): Promise<string> => {
+    let html = served.get(target);
+    if (html === undefined) {
+      html = await readFile(target, "utf8");
+      served.set(target, html);
+    }
+    return html;
+  };
 
   for (const file of await htmlFiles(OUT)) {
     const html = await readFile(file, "utf8");
@@ -71,8 +81,7 @@ const checkInternalLinks = async (): Promise<void> => {
         continue;
       }
       if (fragment === undefined) continue;
-      const targetHtml = await readFile(target, "utf8");
-      if (!targetHtml.includes(`id="${fragment}"`)) {
+      if (!(await htmlAt(target)).includes(`id="${fragment}"`)) {
         problems.push(`${relative(OUT, file)}: "${ref}" has no target with that id`);
       }
     }
