@@ -183,9 +183,15 @@ describe("rendering", () => {
 describe("seo artifacts", () => {
   it("builds a sitemap covering every page", () => {
     expect(SITEMAP).toContain(`<loc>${SITE_URL}/</loc>`);
+    expect(SITEMAP).toContain(`<loc>${SITE_URL}/about</loc>`);
     for (const project of PROJECTS) {
       expect(SITEMAP).toContain(`<loc>${SITE_URL}/projects/${project.slug}</loc>`);
     }
+  });
+
+  it("leaves the noindex pages out of the sitemap", () => {
+    expect(SITEMAP).not.toContain("/thanks");
+    expect(SITEMAP).not.toContain("404");
   });
 
   it("points robots.txt at the sitemap", () => {
