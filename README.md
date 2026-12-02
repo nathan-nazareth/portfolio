@@ -44,7 +44,7 @@ The `about` section of the profile holds everything the about page says about yo
 
 The contact form is a plain HTML form that posts to the Formspree endpoint in the profile. It carries a honeypot field, and the Content-Security-Policy allows that one host and nothing else. A message lands in your inbox and the sender lands on `/thanks`.
 
-The preview card draws the project name and tagline with a bitmap font that covers `A–Z`, a comma, a colon, a hyphen, a period and a space. Anything else fails the build rather than drawing a blank.
+The preview card draws the project name and tagline with a bitmap font that covers `A–Z`, an exclamation mark, a comma, a colon, a hyphen, a period and a space. Anything else fails the build rather than drawing a blank.
 
 The build also checks every internal link in every page: a link to a page or a fragment that does not exist fails the build.
 
