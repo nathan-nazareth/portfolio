@@ -42,19 +42,22 @@ const request = async (url: string): Promise<Result> => {
 
 const results = await Promise.all(externalUrls().map(request));
 
-const failures = results.filter((r) => r.status === 404 || r.status === 410);
-const warnings = results.filter(
-  (r) =>
-    r.status !== 404 &&
-    r.status !== 410 &&
-    // 401/403 can be a bot wall or a repo gone private: not proven dead, but
-    // not proven alive either, so they may not sit in the silent ok bucket.
-    (r.status === 0 || r.status === 401 || r.status === 403 || r.status === 429 || r.status >= 500),
-);
+/** Missing is a failure; unreachable, walled off or rate limited is a warning. */
+const markOf = (status: number): "FAIL" | "warn" | "ok" => {
+  if (status === 404 || status === 410) return "FAIL";
+  // 401/403 can be a bot wall or a repo gone private: not proven dead, but
+  // not proven alive either, so they may not sit in the silent ok bucket.
+  if (status === 0 || status === 401 || status === 403 || status === 429 || status >= 500) return "warn";
+  return "ok";
+};
 
+const failures: Result[] = [];
+const warnings: Result[] = [];
 for (const result of results) {
+  const mark = markOf(result.status);
+  if (mark === "FAIL") failures.push(result);
+  if (mark === "warn") warnings.push(result);
   const label = result.status === 0 ? "unreachable" : String(result.status);
-  const mark = failures.includes(result) ? "FAIL" : warnings.includes(result) ? "warn" : "ok";
   console.log(`${mark.padEnd(4)} ${label.padEnd(10)} ${result.url}${result.note ? ` (${result.note})` : ""}`);
 }
 
