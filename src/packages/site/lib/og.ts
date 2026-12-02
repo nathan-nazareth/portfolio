@@ -10,7 +10,7 @@ import { GLYPHS, assertRenderable, fitScale, textWidth } from "./glyphs.ts";
 
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
-export const OG_IMAGE_ALT = "Nathan Nazareth — games, tools and the plumbing in between.";
+export const OG_IMAGE_ALT = `${PROFILE.name} — ${PROFILE.tagline}`;
 
 type RGB = readonly [number, number, number];
 

@@ -199,7 +199,7 @@ export const PROFILE: Profile = {
   tagline: "Games, tools and the plumbing in between.",
   intro:
     "I build things that run in a browser: game engines with a spine of canon behind them, small business tools that have to be right rather than impressive, and the deploys and data layers that keep them honest.",
-  note: "These six are the ones worth showing. Everything else is either private, or not finished enough to put a name on.",
+  note: `These ${PROJECTS.length} are the ones worth showing. Everything else is either private, or not finished enough to put a name on.`,
   about: {
     age: 14,
     place: "Goa",
