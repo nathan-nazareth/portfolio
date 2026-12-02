@@ -27,6 +27,14 @@ const PACKAGE_INTERNALS = `^${R}/[^/]+/[^/]+/`;
 module.exports = {
   forbidden: [
     {
+      name: "projects-may-not-import-site",
+      comment:
+        "The site renders the project list, never the other way round: the data package stays expressible without a renderer.",
+      severity: "error",
+      from: { path: `^${R}/projects/` },
+      to: { path: `^${R}/site/` },
+    },
+    {
       name: "entrypoint-boundary-from-app",
       comment:
         "App/root code may import a package's entry points (its root files), but nothing inside its subfolders.",
