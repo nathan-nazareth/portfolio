@@ -44,7 +44,12 @@ const results = await Promise.all(externalUrls().map(request));
 
 const failures = results.filter((r) => r.status === 404 || r.status === 410);
 const warnings = results.filter(
-  (r) => r.status !== 404 && r.status !== 410 && (r.status === 0 || r.status === 429 || r.status >= 500),
+  (r) =>
+    r.status !== 404 &&
+    r.status !== 410 &&
+    // 401/403 can be a bot wall or a repo gone private: not proven dead, but
+    // not proven alive either, so they may not sit in the silent ok bucket.
+    (r.status === 0 || r.status === 401 || r.status === 403 || r.status === 429 || r.status >= 500),
 );
 
 for (const result of results) {
