@@ -44,9 +44,14 @@ const toCardText = (text: string): string =>
 
 /** Splits the text into lines that fit the card width at the given scale. */
 const wrap = (text: string, scale: number, maxWidth: number): string[] => {
+  const charLimit = Math.max(1, Math.floor((maxWidth + scale) / (6 * scale)));
   const lines: string[] = [];
   let line = "";
-  for (const word of text.split(" ")) {
+  for (const word of text.split(" ").flatMap((word) =>
+    Array.from({ length: Math.ceil(word.length / charLimit) }, (_, i) =>
+      word.slice(i * charLimit, (i + 1) * charLimit),
+    ),
+  )) {
     const candidate = line === "" ? word : `${line} ${word}`;
     if (line === "" || textWidth(candidate, scale) <= maxWidth) line = candidate;
     else {
