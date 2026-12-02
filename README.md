@@ -12,6 +12,8 @@ Nathan Nazareth's portfolio site: a static, zero-JavaScript site built from Type
 
 ## Layout
 
+Node 24 or newer is required (`npm ci` installs the dev tooling; nothing else is needed).
+
 | path | what lives there |
 | --- | --- |
 | `src/packages/projects` | the project list and the profile |
