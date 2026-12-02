@@ -17,6 +17,8 @@ Nathan Nazareth's portfolio site: a static, zero-JavaScript site built from Type
 | `src/packages/projects` | the project list and the profile |
 | `src/packages/site` | the renderer, styles, fonts, headers, preview card |
 | `scripts/build-site.ts` | writes `dist/` |
+| `scripts/check-links.ts` | checks the links that leave the site |
+| `scripts/log-decision.ts` | appends one row to `decisions.tsv` |
 | `src/packages/*/tests` | behavioural tests, one file per package |
 
 Both packages are deep modules: import them through their entry points (`src/packages/projects/index.ts`, `src/packages/site/index.ts`), never their internals. `npm run lint:boundaries` enforces that, including for tests.
@@ -27,6 +29,7 @@ Both packages are deep modules: import them through their entry points (`src/pac
 | --- | --- |
 | `npm run build` | renders the site into `dist/` |
 | `npm test` | runs the vitest suite |
+| `npm test -- --coverage` | the suite with a v8 coverage report |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint:boundaries` | dependency-cruiser rules |
 | `npm run validate` | checks the built pages with html-validate |
