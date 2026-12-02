@@ -309,6 +309,14 @@ describe("self-hosted font", () => {
 });
 
 describe("security headers", () => {
+  it("caches the static images and fonts the same way", () => {
+    for (const route of ["/fonts/*", "/og/*", "/shots/*"]) {
+      const section = HEADERS.split("\n\n").find((block) => block.startsWith(route));
+      expect(section, `no cache block for ${route}`).toBeDefined();
+      expect(section).toContain("Cache-Control: public, max-age=604800");
+    }
+  });
+
   it("allows the inline JSON-LD by hash rather than unsafe-inline", () => {
     const html = renderIndex();
     const script = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]!;

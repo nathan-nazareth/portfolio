@@ -36,4 +36,7 @@ export const HEADERS = `/*
 
 /og/*
   Cache-Control: public, max-age=604800
+
+/shots/*
+  Cache-Control: public, max-age=604800
 `;
