@@ -40,6 +40,14 @@ export const GLYPHS: Record<string, readonly number[]> = {
   " ": [0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000],
 };
 
+// A glyph with the wrong shape would draw blank or garbage pixels, so the
+// table itself is checked the way the copy is.
+for (const [ch, rows] of Object.entries(GLYPHS)) {
+  if (rows.length !== 7 || rows.some((row) => row < 0 || row > 0b11111)) {
+    throw new Error(`glyphs: glyph "${ch}" is not a 5x7 bitmap`);
+  }
+}
+
 /** The characters in the text this font cannot draw. */
 export const missingGlyphs = (text: string): string[] => [
   ...new Set([...text].filter((ch) => !(ch in GLYPHS))),
