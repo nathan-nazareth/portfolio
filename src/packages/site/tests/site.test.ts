@@ -73,6 +73,18 @@ describe("rendering", () => {
     expect(html).toContain("&lt;script&gt;");
   });
 
+  it("escapes hostile copy inside attribute values, so quotes cannot break out", () => {
+    const hostile: Project = {
+      ...PROJECTS[0]!,
+      tagline: '" onmouseover="alert(1)',
+      links: [{ label: '" onclick="alert(1)', href: 'https://example.com/" onmouseover="alert(1)' }],
+    };
+    const html = renderProject(hostile);
+    expect(html).not.toContain('onmouseover="alert');
+    expect(html).not.toContain('onclick="alert');
+    expect(html).toContain('&quot; onmouseover=&quot;alert(1)');
+  });
+
   it("renders a project's screenshot with the size and alt text it declares", () => {
     const withShot = PROJECTS.find((p) => p.shot !== undefined);
     expect(withShot).toBeDefined();
