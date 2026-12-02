@@ -81,7 +81,7 @@ ${path && image ? seoHead(title, description, path, image) : ""}
       <a href="/#projects">Projects</a>
       <a href="/about">About</a>
       <a href="/about#contact">Contact</a>
-      <a href="${PROFILE.github}">GitHub</a>${PROFILE.email ? `
+      <a href="${escape(PROFILE.github)}">GitHub</a>${PROFILE.email ? `
       <a href="mailto:${escape(PROFILE.email)}">Email</a>` : ""}
     </div>
   </div>
@@ -154,7 +154,7 @@ ${items}
 <div class="prose about-panel">
 <p>${escape(PANEL)}</p>
 <p>${escape(PROFILE.note)}</p>
-<p>Source for the open ones lives on <a href="${PROFILE.github}" rel="noopener">GitHub</a>.</p>
+<p>Source for the open ones lives on <a href="${escape(PROFILE.github)}" rel="noopener">GitHub</a>.</p>
 <p class="panel-links"><a href="/about">More about me</a><a href="/about#contact">Send me a message</a></p>
 </div>
 </section>
